@@ -113,6 +113,39 @@ class EvaluationTests(unittest.TestCase):
         self.assertGreater(result.seed_difference_std, 0.0)
         self.assertLess(result.confidence_interval_high, 0.0)
 
+    def test_metric_helpers_reject_empty_window_batches(self):
+        empty = np.empty((0, 60, 2), dtype=np.float32)
+        with self.assertRaises(ValueError):
+            forecast_metrics(empty, empty, primary_channel_index=0)
+        with self.assertRaises(ValueError):
+            per_window_primary_mae(empty, empty, primary_channel_index=0)
+
+    def test_bootstrap_rejects_empty_seed_axis(self):
+        origins = np.arange(5, dtype=np.int64)
+        empty = np.empty((0, origins.size), dtype=np.float64)
+        with self.assertRaises(ValueError):
+            paired_block_bootstrap(
+                {"A": empty, "B": empty}, origins, "A", "B", block_length=2,
+            )
+
+    def test_bootstrap_rejects_nonvector_noninteger_and_negative_origins(self):
+        errors = np.ones((1, 5), dtype=np.float64)
+        with self.assertRaises(ValueError):
+            paired_block_bootstrap(
+                {"A": errors, "B": errors}, np.arange(5).reshape(1, 5),
+                "A", "B", block_length=2,
+            )
+        with self.assertRaises(ValueError):
+            paired_block_bootstrap(
+                {"A": errors, "B": errors}, np.arange(5, dtype=np.float64),
+                "A", "B", block_length=2,
+            )
+        with self.assertRaises(ValueError):
+            paired_block_bootstrap(
+                {"A": errors, "B": errors}, np.arange(-1, 4, dtype=np.int64),
+                "A", "B", block_length=2,
+            )
+
     def test_bootstrap_rejects_misaligned_seeds_or_origins(self):
         with self.assertRaises(ValueError):
             paired_block_bootstrap(
