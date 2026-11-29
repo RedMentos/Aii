@@ -31,8 +31,8 @@ class BaseConfig:
     def __post_init__(self) -> None:
         if min(self.channels, self.horizon, self.latent_dim, self.hidden_dim) < 1:
             raise ValueError("channel, horizon and model dimensions must be positive")
-        if self.predictor_steps not in (1, 2, 4):
-            raise ValueError("predictor_steps must be one of the preregistered values 1, 2, 4")
+        if type(self.predictor_steps) is not int or self.predictor_steps < 1:
+            raise ValueError("predictor_steps must be a positive integer")
         if self.predictor_kind not in {"shared", "unshared"}:
             raise ValueError("predictor_kind must be shared or unshared")
         if not 0.0 <= self.ema_decay < 1.0:
@@ -159,16 +159,16 @@ class SharedWeightPredictor(nn.Module):
     """Predictor is G(F^T(z)); one F parameter set is reused T times."""
     def __init__(self, latent_dim: int, hidden_dim: int, steps: int):
         super().__init__()
-        if steps not in (1, 2, 4):
-            raise ValueError("predictor steps must be 1, 2 or 4")
+        if type(steps) is not int or steps < 1:
+            raise ValueError("predictor steps must be a positive integer")
         self.steps = steps
         self.F = PredictorF(latent_dim, hidden_dim)
         self.G = PredictorG(latent_dim, hidden_dim)
 
     def forward(self, context_latent: Tensor, *, steps: int | None = None) -> Tensor:
         count = self.steps if steps is None else steps
-        if count not in (1, 2, 4):
-            raise ValueError("predictor steps must be 1, 2 or 4")
+        if type(count) is not int or count < 1:
+            raise ValueError("predictor steps must be a positive integer")
         state = context_latent
         for _ in range(count):
             state = self.F(state)
@@ -179,8 +179,8 @@ class UnsharedWeightPredictor(nn.Module):
     """Depth-T control with independent F blocks and the same final G head."""
     def __init__(self, latent_dim: int, hidden_dim: int, steps: int):
         super().__init__()
-        if steps not in (1, 2, 4):
-            raise ValueError("predictor steps must be 1, 2 or 4")
+        if type(steps) is not int or steps < 1:
+            raise ValueError("predictor steps must be a positive integer")
         self.steps = steps
         self.blocks = nn.ModuleList(
             PredictorF(latent_dim, hidden_dim) for _ in range(steps)
@@ -205,7 +205,7 @@ def predictor_parameter_count(predictor: nn.Module) -> int:
 
 def predictor_macs_per_example(latent_dim: int, hidden_dim: int, steps: int) -> int:
     """Analytic Linear-layer MAC estimate for this explicit predictor graph."""
-    if min(latent_dim, hidden_dim) < 1 or steps not in (1, 2, 4):
+    if min(latent_dim, hidden_dim) < 1 or type(steps) is not int or steps < 1:
         raise ValueError("invalid predictor dimensions or recurrence depth")
     f_macs = 2 * latent_dim * hidden_dim + hidden_dim * hidden_dim
     g_macs = 2 * latent_dim * hidden_dim
@@ -214,7 +214,7 @@ def predictor_macs_per_example(latent_dim: int, hidden_dim: int, steps: int) -> 
 
 def matched_predictor_width_estimates(hidden_dim: int, steps: int) -> dict[str, int]:
     """Protocol starting estimates; actual graph parameters/MACs must still be measured."""
-    if hidden_dim < 1 or steps not in (1, 2, 4):
+    if hidden_dim < 1 or type(steps) is not int or steps < 1:
         raise ValueError("invalid width or recurrence depth")
     root = math.sqrt(steps)
     return {
@@ -226,8 +226,8 @@ def matched_predictor_width_estimates(hidden_dim: int, steps: int) -> dict[str, 
 
 def m1b_predictor_control_configs(config: BaseConfig) -> dict[str, BaseConfig]:
     """Construct M1b controls and refine rough widths against actual graph formulas."""
-    if config.predictor_steps not in (2, 4):
-        raise ValueError("M1b predictor controls require T=2 or T=4")
+    if config.predictor_steps < 2:
+        raise ValueError("M1b predictor controls require T>=2")
     d, h, steps = config.latent_dim, config.hidden_dim, config.predictor_steps
     rough = matched_predictor_width_estimates(h, steps)
 
