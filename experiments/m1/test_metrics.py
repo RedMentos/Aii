@@ -31,7 +31,7 @@ class ConstantOnePredictor:
 def fixture_dataset():
     start = datetime(2020, 1, 1)
     rows = [
-        MinuteRow(start + timedelta(minutes=i), (1.0, 1.0))
+        MinuteRow(start + timedelta(minutes=i), (1.0, 220.0))
         for i in range(1200)
     ]
     config = DataConfig(
@@ -51,10 +51,13 @@ class MetricTests(unittest.TestCase):
             primary_start=2, primary_end=4, report_horizons=(1, 2, 4), batch_size=31,
         )
         self.assertEqual(result["mae_at_horizons"], {"1": 1.0, "2": 1.0, "4": 1.0})
+        self.assertEqual(result["all_channel_mae_at_horizons"], {"1": 110.5, "2": 110.5, "4": 110.5})
+        self.assertEqual(result["primary_channel"], "Global_active_power")
         self.assertEqual(result["primary_mae"], 1.0)
         self.assertEqual(result["n_windows"], len(series.primary_mae))
         self.assertTrue(np.all(series.primary_mae == 1.0))
-        self.assertEqual(result["per_horizon_channel_mae"], [[1.0, 1.0]] * 4)
+        self.assertEqual(result["per_channel_mae"], [1.0, 220.0])
+        self.assertEqual(result["per_horizon_channel_mae"], [[1.0, 220.0]] * 4)
 
     def test_suite_pairs_models_and_seeds(self):
         runs = [
@@ -66,9 +69,24 @@ class MetricTests(unittest.TestCase):
             primary_start=2, primary_end=4, report_horizons=(1, 2, 4),
             block_len_minutes=1440, n_resamples=50, batch_size=32,
         )
+        self.assertEqual(result["schema"], "m1.clean-room.experiment-result.v2")
+        self.assertEqual(result["metric_definition"]["primary_channel"], "Global_active_power")
         self.assertEqual(len(result["runs"]), 4)
         self.assertEqual(result["paired_block_bootstrap"]["seed_ids"], [11, 22])
         self.assertAlmostEqual(result["paired_block_bootstrap"]["models"]["zero"]["delta_vs_reference"], 1.0)
+
+    def test_secondary_channel_scale_does_not_change_primary_metric(self):
+        start = datetime(2020, 1, 1)
+        rows_large = [MinuteRow(start + timedelta(minutes=i), (1.0, 220.0)) for i in range(1200)]
+        rows_larger = [MinuteRow(start + timedelta(minutes=i), (1.0, 440.0)) for i in range(1200)]
+        config = self.dataset.config
+        first = ArrayDataset(rows_large, ("Global_active_power", "Voltage"), config)
+        second = ArrayDataset(rows_larger, ("Global_active_power", "Voltage"), config)
+        first_result, _ = evaluate_predictor(ZeroPredictor(), first, "validation", seed=3)
+        second_result, _ = evaluate_predictor(ZeroPredictor(), second, "validation", seed=3)
+        self.assertEqual(first_result["primary_mae"], second_result["primary_mae"])
+        self.assertEqual(first_result["primary_mae"], 1.0)
+        self.assertNotEqual(first_result["all_channel_mae_at_horizons"], second_result["all_channel_mae_at_horizons"])
 
     def test_suite_rejects_unverified_commit_string(self):
         with self.assertRaises(ValueError):

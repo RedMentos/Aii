@@ -13,7 +13,7 @@ For each origin t:
 
 Every deployed predictor receives X, S and C_future. Y is visible only to the training loss or the JEPA target encoder. It must never enter the online context path or predictor inputs.
 
-The first experiment fixes H=60 and reports prefix MAE at 15/30/60 plus the primary mean MAE over steps 15..60, all selected channels.
+The first experiment fixes H=60 and reports prefix MAE at 15/30/60 plus the primary mean MAE over steps 15..60 for DataConfig.primary_channel (default Global_active_power). Other channels are reported separately; their different physical units are not averaged into the primary endpoint.
 
 ## 2. JEPA path (T=1)
 

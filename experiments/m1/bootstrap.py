@@ -28,11 +28,12 @@ def collect_window_errors(
     primary_end: int = 60,
     batch_size: int = 256,
 ) -> WindowErrorSeries:
-    """Collect one primary MAE value per accepted forecast origin.
+    """Collect primary-channel MAE per accepted forecast origin.
 
     The primary metric averages forecast steps [primary_start, primary_end]
-    inclusive and all selected channels. The caller must explicitly duplicate
-    deterministic baselines under each seed ID to enable per-seed paired deltas.
+    inclusive for dataset.config.primary_channel. The caller must explicitly
+    duplicate deterministic baselines under each seed ID to enable per-seed
+    paired deltas.
     """
     if type(seed) is not int:
         raise ValueError("seed must be an integer")
@@ -40,6 +41,7 @@ def collect_window_errors(
         raise ValueError("primary horizon bounds must be integers")
     if not 1 <= primary_start <= primary_end <= dataset.config.horizon:
         raise ValueError("primary horizon bounds must lie inside the configured horizon")
+    primary_channel_index = dataset.channels.index(dataset.config.primary_channel)
     origins: list[np.ndarray] = []
     values: list[np.ndarray] = []
     for batch in dataset.iter_batches(split, batch_size=batch_size):
@@ -48,9 +50,9 @@ def collect_window_errors(
         if prediction.shape != target.shape or not np.isfinite(prediction).all():
             raise ValueError("prediction shape/non-finite mismatch")
         error = np.abs(prediction - target)
-        selected = error[:, primary_start - 1:primary_end, :]
+        selected = error[:, primary_start - 1:primary_end, primary_channel_index]
         origins.append(dataset._minute_ids[batch.origin_indices].copy())
-        values.append(selected.mean(axis=(1, 2)))
+        values.append(selected.mean(axis=1))
     if not origins:
         raise ValueError(f"no accepted windows in split {split}")
     return WindowErrorSeries(
