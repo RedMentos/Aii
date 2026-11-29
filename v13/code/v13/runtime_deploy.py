@@ -54,7 +54,7 @@ ACTIVATION_JOURNAL_NAME = ".runtime-activation.json"
 # This journal coordinates only the launcher/marker pair; models and user data stay outside the transaction.
 BUILD_PROFILE = "integrated-runtime-source-pinned-v2"
 STAGER = "scripts/stage_integrated_candidate.py"
-STAGER_SHA256 = "26867e53d032766a7afa411ae0824ad5043baa9ddcb3a95330d555e524f00f35"
+STAGER_SHA256 = "40b90afc01aa45c5cb200d2d63149e9c66543b7dfa7ff7e8f5f5d7f17196bfb9"
 STAGE_MANIFEST = "INTEGRATION_STAGE.json"
 UI_SOURCE = "v13/ui.py"
 UI_SOURCE_SHA256 = "ad1c495b1a09989ca307ae7b34f045abe60b390996787ee604e20273c975d4e8"

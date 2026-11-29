@@ -9,13 +9,18 @@ import types
 
 import pytest
 
-from v13 import android_control, android_outcomes, jefbridge
+from v13 import android_control, android_outcomes, android_companion_runtime, jefbridge
 from v13.enlightened_space import EnlightenedSpace
 from v13.contracts import packet
 from v13.android_companion_runtime import AndroidCompanionController
 from v13.android_capabilities import CapabilityRegistry, CapabilityRegistryError
 from v13.store import Store
 
+
+
+@pytest.fixture(autouse=True)
+def _interactive_local_tty(monkeypatch):
+    monkeypatch.setattr(android_companion_runtime, "_is_interactive_local_tty", lambda: True)
 
 
 def _staged_operator(runtime):
@@ -792,6 +797,41 @@ def _signed_receipt_for_request(
         "key_id": KEY_ID,
         "signature": _sign_test_body(body),
     }
+
+
+def test_trust_and_android_actions_require_an_interactive_local_tty(tmp_path, monkeypatch):
+    runtime = make_runtime(tmp_path)
+    transport = FakeTransport()
+    controller = AndroidCompanionController(runtime, transport=transport, clock=lambda: 1000.0)
+
+    monkeypatch.setattr(android_companion_runtime, "_is_interactive_local_tty", lambda: False)
+    with pytest.raises(android_control.ControlDenied, match="interactive local Termux TTY"):
+        controller.trust(KEY_ID, True)
+    assert not controller.trust_path.exists()
+
+    with pytest.raises(android_control.ControlDenied, match="interactive local Termux TTY"):
+        controller.launch("com.example.app", True)
+    with pytest.raises(android_control.ControlDenied, match="interactive local Termux TTY"):
+        controller.open_url("https://example.com/", True)
+    assert transport.submitted == []
+    assert runtime.store.rows(
+        "SELECT payload FROM packets WHERE kind='ActionIntent'", ()
+    ) == []
+
+    monkeypatch.setattr(android_companion_runtime, "_is_interactive_local_tty", lambda: True)
+    controller.trust(KEY_ID, True)
+    monkeypatch.setattr(android_companion_runtime, "_is_interactive_local_tty", lambda: False)
+    with pytest.raises(android_control.ControlDenied, match="interactive local Termux TTY"):
+        controller.launch("com.example.app", True)
+    with pytest.raises(android_control.ControlDenied, match="interactive local Termux TTY"):
+        controller.open_url("https://example.com/", True)
+    assert transport.submitted == []
+    assert runtime.store.rows(
+        "SELECT payload FROM packets WHERE kind='ActionIntent'", ()
+    ) == []
+
+    controller.broker.close()
+    runtime.store.close()
 
 
 def test_open_url_is_consent_gated_source_bound_and_not_persisted_in_termux(tmp_path, monkeypatch):
