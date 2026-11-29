@@ -44,3 +44,11 @@ No production model, weights, installed model, Android permission, device data o
 4. Restore the real 23-Nov source file/project-chat record and current operational board/workplan from their authoritative source before changing any [LOCKED] architecture detail.
 
 No user action is required.
+
+
+## Final verification update — 2026-11-29
+
+- Final branch head: `9da3ce4c552cbefdde7e515cf215df024311451c`; the handoff/ledger/next-action files were committed and read back.
+- Docs-head CI: run `46226668397` PASS (67 full M1 tests on Python 3.13; DATA 36/36 on Python 3.13 and 3.14). Legacy run `46226668421` PASS (DATA 36/36 on both versions; BASE/training/baselines 25/25 on Python 3.13).
+- Latest private V13OBS #115 remains the historical 2026-11-24 `STOPPED_BY_USER` snapshot. #1904's 2026-11-28 updates report no fresh authenticated receipt. Updater UNKNOWN; REDMI_UNVERIFIED; NOT_RELEASED. No device action was attempted.
+- The recovered 23-Nov project-chat decision summary was read from the 2026-11-28 architecture-alignment handoff comment on #1984. The full M1a–M1c source PDF and full transcript remain unavailable. The old continuity-branch board/workplan at 8d93236 are Nov-23 run-11/12 records, not a current M1 board; Boss/Integrator must restore and synchronize the authoritative shared board/workplan.
