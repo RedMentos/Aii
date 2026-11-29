@@ -86,6 +86,8 @@ Also include a Raw-Window-MLP probe so a nonlinear model on raw context is repre
 
 Primary reported metric is MAE, so the primary training objective for learned probes, GRU and direct-MAE control is L1. For the linear autoregressive baseline, report an L1 absolute-error fit with L2 coefficient penalty (label it accurately; it is not ordinary squared-loss Ridge), and retain conventional squared-loss Ridge as a separately named secondary result. Include Train Median alongside Train Mean; the median is the MAE-optimal constant predictor.
 
+For the M1 specification, the primary evaluation endpoint is Global_active_power MAE over forecast steps 15–60 inclusive. Report each other channel separately as a secondary metric; never average channels with different physical units into the primary endpoint.
+
 ### M1b shared-weight recurrence controls
 
 Let the shared recurrent block width be w and recurrence depth be T. A shared block has approximately O(w²) parameters and O(Tw²) compute. Use both matching families:
