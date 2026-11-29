@@ -10,10 +10,12 @@ from .array_data import ArrayDataset, InputBundle
 
 @dataclass(frozen=True)
 class MetricReport:
+    primary_channel_index: int
     mae_at_15: float
     mae_at_30: float
     mae_at_60: float
     primary_mae_15_60: float
+    mae_15_60_by_channel: tuple[float, ...]
 
 
 @dataclass(frozen=True)
@@ -23,6 +25,8 @@ class WindowErrorSet:
     mae_at_15: np.ndarray
     mae_at_30: np.ndarray
     mae_at_60: np.ndarray
+    primary_channel_index: int
+    mae_15_60_by_channel: np.ndarray
 
 
 @dataclass(frozen=True)
@@ -40,32 +44,54 @@ class BootstrapReport:
     seed_difference_std: float
 
 
-def forecast_metrics(target: np.ndarray, prediction: np.ndarray) -> MetricReport:
-    """Compute exact lead-time MAE and the preregistered 15–60-minute primary endpoint."""
+def _validate_primary_channel_index(index: int, channel_count: int) -> None:
+    if type(index) is not int or not 0 <= index < channel_count:
+        raise ValueError("primary_channel_index must identify one channel in the target")
+
+
+def forecast_metrics(
+    target: np.ndarray,
+    prediction: np.ndarray,
+    *,
+    primary_channel_index: int,
+) -> MetricReport:
+    """Compute the preregistered single-channel primary endpoint and per-channel secondary MAE."""
     y = np.asarray(target, dtype=np.float64)
     p = np.asarray(prediction, dtype=np.float64)
     if y.shape != p.shape or y.ndim != 3 or y.shape[1] < 60:
         raise ValueError("target and prediction must share shape [windows, horizon>=60, channels]")
     if not np.isfinite(y).all() or not np.isfinite(p).all():
         raise ValueError("metrics require finite target and prediction values")
+    _validate_primary_channel_index(primary_channel_index, y.shape[-1])
     absolute = np.abs(y - p)
+    by_channel = absolute[:, 14:60, :].mean(axis=(0, 1))
     return MetricReport(
-        mae_at_15=float(absolute[:, 14, :].mean()),
-        mae_at_30=float(absolute[:, 29, :].mean()),
-        mae_at_60=float(absolute[:, 59, :].mean()),
-        primary_mae_15_60=float(absolute[:, 14:60, :].mean()),
+        primary_channel_index=primary_channel_index,
+        mae_at_15=float(absolute[:, 14, primary_channel_index].mean()),
+        mae_at_30=float(absolute[:, 29, primary_channel_index].mean()),
+        mae_at_60=float(absolute[:, 59, primary_channel_index].mean()),
+        primary_mae_15_60=float(by_channel[primary_channel_index]),
+        mae_15_60_by_channel=tuple(float(value) for value in by_channel),
     )
 
 
-def per_window_primary_mae(target: np.ndarray, prediction: np.ndarray) -> np.ndarray:
-    """One scalar primary-endpoint error per origin for paired block resampling."""
+def per_window_primary_mae(
+    target: np.ndarray,
+    prediction: np.ndarray,
+    *,
+    primary_channel_index: int,
+) -> np.ndarray:
+    """One primary-channel scalar error per origin for paired temporal-block resampling."""
     y = np.asarray(target, dtype=np.float64)
     p = np.asarray(prediction, dtype=np.float64)
     if y.shape != p.shape or y.ndim != 3 or y.shape[1] < 60:
         raise ValueError("target and prediction must share shape [windows, horizon>=60, channels]")
     if not np.isfinite(y).all() or not np.isfinite(p).all():
         raise ValueError("metrics require finite target and prediction values")
-    return np.abs(y[:, 14:60, :] - p[:, 14:60, :]).mean(axis=(1, 2))
+    _validate_primary_channel_index(primary_channel_index, y.shape[-1])
+    return np.abs(
+        y[:, 14:60, primary_channel_index] - p[:, 14:60, primary_channel_index]
+    ).mean(axis=1)
 
 
 def paired_block_bootstrap(
@@ -82,8 +108,8 @@ def paired_block_bootstrap(
     """Paired block bootstrap with identical sampled time blocks for all models/seeds.
 
     Each model array has shape [seeds, windows] and contains per-window primary
-    MAE. Seeds are averaged inside each replicate; they are never treated as
-    independent temporal observations. Per-seed paired effects are reported
+    channel MAE. Seeds are averaged inside each replicate; they are never treated
+    as independent temporal observations. Per-seed paired effects are reported
     separately from the temporal-block confidence interval.
     """
     if model_a not in errors_by_model or model_b not in errors_by_model:
@@ -139,7 +165,6 @@ def paired_block_bootstrap(
     )
 
 
-
 def collect_model_errors(
     model: torch.nn.Module,
     dataset: ArrayDataset,
@@ -148,13 +173,17 @@ def collect_model_errors(
     batch_size: int = 256,
     device: str | torch.device = "cpu",
 ) -> WindowErrorSet:
-    """Stream model predictions and retain only per-origin errors, not full tensors.
+    """Stream predictions; bootstrap the configured primary channel and retain secondary means.
 
     The test split remains protected: asking for split='test' delegates to
     ArrayDataset.iter_batches and therefore requires its preregistration gate.
     """
     import torch
     target_device = torch.device(device)
+    try:
+        primary_channel_index = dataset.channels.index(dataset.config.primary_channel)
+    except ValueError as exc:
+        raise ValueError("configured primary_channel is absent from dataset channel order") from exc
     model.to(target_device)
     model.eval()
     origins: list[np.ndarray] = []
@@ -162,6 +191,8 @@ def collect_model_errors(
     at15: list[np.ndarray] = []
     at30: list[np.ndarray] = []
     at60: list[np.ndarray] = []
+    channel_error_sum = np.zeros(len(dataset.channels), dtype=np.float64)
+    channel_window_count = 0
     for batch in dataset.iter_batches(split, batch_size=batch_size):
         bundle = InputBundle(
             x=torch.as_tensor(batch.inputs.x, device=target_device, dtype=torch.float32),
@@ -176,11 +207,14 @@ def collect_model_errors(
         if not torch.isfinite(prediction).all():
             raise FloatingPointError("model produced non-finite predictions")
         absolute = torch.abs(prediction - target)
+        per_channel = absolute[:, 14:60, :].mean(dim=1)
         origins.append(batch.origin_indices.copy())
-        primary.append(absolute[:, 14:60, :].mean(dim=(1, 2)).cpu().numpy())
-        at15.append(absolute[:, 14, :].mean(dim=1).cpu().numpy())
-        at30.append(absolute[:, 29, :].mean(dim=1).cpu().numpy())
-        at60.append(absolute[:, 59, :].mean(dim=1).cpu().numpy())
+        primary.append(per_channel[:, primary_channel_index].cpu().numpy())
+        at15.append(absolute[:, 14, primary_channel_index].cpu().numpy())
+        at30.append(absolute[:, 29, primary_channel_index].cpu().numpy())
+        at60.append(absolute[:, 59, primary_channel_index].cpu().numpy())
+        channel_error_sum += per_channel.sum(dim=0).cpu().numpy()
+        channel_window_count += int(per_channel.shape[0])
     if not origins:
         raise ValueError(f"no valid windows available in {split} split")
     return WindowErrorSet(
@@ -189,4 +223,6 @@ def collect_model_errors(
         mae_at_15=np.concatenate(at15),
         mae_at_30=np.concatenate(at30),
         mae_at_60=np.concatenate(at60),
+        primary_channel_index=primary_channel_index,
+        mae_15_60_by_channel=channel_error_sum / channel_window_count,
     )
