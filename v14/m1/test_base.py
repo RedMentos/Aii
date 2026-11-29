@@ -75,6 +75,46 @@ class BaseArchitectureTests(unittest.TestCase):
         self.assertTrue(all(p.grad is not None for p in predictor.F.parameters()))
         self.assertEqual(len(list(predictor.F.parameters())), 8)
 
+    def test_recurrent_activity_trace_is_opt_in_and_output_equivalent(self):
+        z = torch.randn(5, 16, requires_grad=True)
+        predictors = (
+            SharedWeightPredictor(16, 32, 4),
+            UnsharedWeightPredictor(16, 32, 4),
+        )
+        for predictor in predictors:
+            expected = predictor(z)
+            actual, trace = predictor.forward_with_trace(z)
+            torch.testing.assert_close(actual, expected)
+            self.assertEqual(len(trace.steps), 4)
+            self.assertEqual(tuple(trace.steps[0].normalized_input.shape), (5, 16))
+            self.assertEqual(tuple(trace.steps[0].activation_1.shape), (5, 32))
+            self.assertEqual(tuple(trace.steps[0].activation_2.shape), (5, 32))
+            self.assertEqual(tuple(trace.steps[-1].output.shape), (5, 16))
+            summary = trace.summary()
+            self.assertEqual(len(summary), 4)
+            self.assertTrue(torch.isfinite(torch.tensor([
+                row["relative_update_rms"] for row in summary
+            ])).all())
+            self.assertTrue(torch.isfinite(torch.tensor([
+                row["cosine_to_previous"] for row in summary
+            ])).all())
+            actual.square().mean().backward()
+            self.assertTrue(all(parameter.grad is not None for parameter in predictor.parameters()))
+            predictor.zero_grad(set_to_none=True)
+
+    def test_jepa_forward_with_trace_uses_the_same_predictor_consumer(self):
+        model = M1JEPA(self.cfg)
+        inputs = bundle()
+        target = torch.randn(4, 3, 2)
+        expected = model(inputs, target)
+        actual, trace = model.forward_with_trace(inputs, target)
+        for key in expected:
+            torch.testing.assert_close(actual[key], expected[key])
+        self.assertEqual(len(trace.steps), self.cfg.predictor_steps)
+        self.assertTrue(trace.steps[0].output.requires_grad)
+        actual["prediction"].square().mean().backward()
+        self.assertTrue(all(parameter.grad is not None for parameter in model.predictor.parameters()))
+
     def test_unshared_depth_control_has_independent_blocks(self):
         shared = SharedWeightPredictor(16, 32, 4)
         unshared = UnsharedWeightPredictor(16, 32, 4)
@@ -179,6 +219,13 @@ class BaseArchitectureTests(unittest.TestCase):
 
         # Runtime overrides are budgets, not a fixed architecture whitelist.
         self.assertEqual(tuple(model.predictor(output["context"], steps=12).shape), (4, 16))
+        traced_prediction, trace = model.predictor.forward_with_trace(
+            output["context"], steps=12
+        )
+        torch.testing.assert_close(
+            traced_prediction, model.predictor(output["context"], steps=12)
+        )
+        self.assertEqual(len(trace.steps), 12)
         unshared = UnsharedWeightPredictor(16, 32, 3)
         self.assertEqual(len(unshared.blocks), 3)
         self.assertEqual(tuple(unshared(output["context"]).shape), (4, 16))
