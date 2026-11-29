@@ -110,7 +110,7 @@ Report candidate, accepted and rejected windows and rejection fraction for each 
 - One token encoder architecture is used for both context and future-target views. Context tokens come from X, S and calendar; target tokens come from the future observed channels.
 - Token projection and learned pooling are linear in token count. It deliberately avoids quadratic self-attention across the 10,080-minute maximum input window.
 - The target encoder is an EMA-updated copy of the context encoder, with gradients disabled; it is not a permanently frozen teacher.
-- The predictor is explicitly (G(F^T(z))): one F block is reused T times and G is applied once. T=1 is exactly G(F(z)).
+- The predictor is explicitly G(F^T(z)): one F block is reused T times and G is applied once. T=1 is exactly G(F(z)). The implementation accepts any positive T; the initial M1b sweep is only T=1/2/4, not an architecture maximum.
 - DirectMAE uses the same context encoder family and recurrent predictor, but predicts raw future values with an MAE readout.
 - FrozenRepresentationProbe freezes the learned JEPA context encoder and trains only a capacity-declared MAE readout.
 - A VICReg-style variance/covariance regularizer is exposed separately. `VICRegControl` trains the same encoder family on two augmented views with explicit invariance, variance and covariance terms; `fit_vicreg_control()` uses bounded train/validation batches and a separate VICReg validation score.
@@ -137,7 +137,7 @@ The BASE tests check output shapes, stop-gradient behavior, EMA updates, shared-
 
 ## Evaluation and paired statistics
 
-`evaluation.py` reports exact lead-time MAE at 15, 30 and 60 minutes and the primary endpoint as the mean absolute error across all lead times 15–60 inclusive. It also provides streaming per-origin error collection: full prediction tensors are discarded batch by batch, and only the origin index plus primary/15/30/60-minute errors are retained. This keeps multi-model and multi-seed evaluation memory bounded. Requesting test errors still fails until the preregistration gate opens. A paired temporal-block bootstrap consumes the stored per-origin primary errors.
+`evaluation.py` reports exact lead-time MAE at 15, 30 and 60 minutes on DataConfig.primary_channel; the primary endpoint is that channel's MAE across lead times 15–60 inclusive. Secondary channels are reported separately as per-channel 15–60 MAE and are not averaged into the primary endpoint. forecast_metrics() and per_window_primary_mae() require an explicit primary-channel index; collect_model_errors() resolves it from the dataset's configured channel name. It streams per-origin primary-channel errors for paired temporal-block bootstrap while retaining only aggregate secondary-channel means. This keeps memory bounded. Requesting test errors still fails until the preregistration gate opens.
 
 The bootstrap expects aligned per-window errors shaped `[seeds, windows]` and raw origin indices. It resamples contiguous time blocks by the declared raw-index block length, applies the same sampled blocks to both models and every seed, computes paired differences within each seed, averages across seeds inside each replicate, and forms the confidence interval across replicate-level averages. Seed effects and seed dispersion are reported separately; seeds are not treated as independent time observations.
 
@@ -148,10 +148,35 @@ The bootstrap expects aligned per-window errors shaped `[seeds, windows]` and ra
 - `shared`: one F block reused T times, followed by G once.
 - `unshared`: T independent F blocks, followed by the same-form G head.
 
-Both support T=1/2/4. The F block contains a latent-to-hidden, hidden-to-hidden and hidden-to-latent path, so width changes affect the dominant hidden-to-hidden parameter/compute term. `m1b_predictor_control_configs()` creates the shared recurrent model, compute-matched unshared stack, parameter-matched unshared stack and wide T=1 control. It starts from the protocol's √T width estimates, then searches integer widths using the explicit graph's parameter and linear-MAC formulas. `predictor_budget_report()` reports exact trainable parameter counts from instantiated modules and analytic Linear MACs per example.
+The initial protocol sweep uses T=1/2/4. Both shared and unshared predictors accept any positive T; T>4 is structurally supported but remains [OPEN] until measured. The F block contains a latent-to-hidden, hidden-to-hidden and hidden-to-latent path, so width changes affect the dominant hidden-to-hidden parameter/compute term. `m1b_predictor_control_configs()` creates the shared recurrent model, compute-matched unshared stack, parameter-matched unshared stack and wide T=1 control. It starts from the protocol's √T width estimates, then searches integer widths using the explicit graph's parameter and linear-MAC formulas. `predictor_budget_report()` reports exact trainable parameter counts from instantiated modules and analytic Linear MACs per example.
 
-These width matches are still [ENTWURF]. The pilot must record the resulting budgets and enforce a preregistered matching tolerance; the analytic MAC estimate is not a substitute for profiler-measured FLOPs/runtime. T=2 and T=4 models must be trained from scratch with their own seeds.
+These width matches are still [ENTWURF]. The pilot must record the resulting budgets and enforce a preregistered matching tolerance; the analytic MAC estimate is not a substitute for profiler-measured FLOPs/runtime. Initial T=2 and T=4 models must be trained from scratch with their own seeds; additional depths are separate exploratory conditions.
 
 ## Not yet implemented
 
 End-to-end multi-seed baseline execution, the full probe/JEPA capacity and tuning-budget audit, the validation pilot, preregistration authoring/locking, empirical MAE-vs-JEPA result comparisons, and any UCI real-data run. The model classes and train/validation loops exist, but no M1 gate has passed.
+
+## Recurrence-depth policy — [BOOT] / [OPEN]
+
+The architecture has no fixed maximum recurrence count. predictor_steps and per-call steps accept any positive integer. The M1a/M1b protocol's T=1/2/4 values are an initial experimental sweep, not an architectural cap. T>4 is structurally supported but has no empirical acceptance yet. Hardware/latency budgets belong to the caller/runtime policy and must be measured; they must not be encoded as a fixed model-depth whitelist.
+
+Trajectory quality comes first. Do not add learned halting, early exit, or a compute penalty until useful recurrent trajectories are demonstrated over multiple depths. Later compare compute cost and quality/nuisance penalties separately, and evaluate adaptive halting only after that evidence exists.
+
+## M1c — local plasticity and delayed credit assignment [RESEARCH] / [OPEN]
+
+M1c is not implemented. The current research candidate is a local three-factor update with an eligibility trace and a delayed, source-bound learning/error signal. A simplified candidate notation is:
+
+\[
+e_{ij}(t)=\lambda e_{ij}(t-1)+\mathrm{local}_{ij}(t),\qquad
+\Delta w_{ij}(t)=\eta\,\delta_j(t)\,e_{ij}(t)
+\]
+
+This is not yet a locked rule. The exact local derivative/trace, decay, learning signal, delay handling, normalization, update cadence and stability bounds remain [OPEN]. Activity traces used to observe recurrent processing are not automatically eligibility traces: the latter must encode a parameter-specific contribution to a later objective.
+
+The first M1c experiment should compare a small recurrent F block trained with BPTT against a mathematically specified local eligibility rule, plus a shuffled/delayed-signal negative control. Required evidence: gradients or local eligibility values, numeric parameter diffs, attribution of delayed outcomes to the correct activity/version, checkpoint persistence, restart equivalence, before/after validation, retention and regression tests. Do not claim M1c learning from retrieval, activity telemetry or a synthetic trace alone.
+
+Candidate research:
+- e-prop (Bellec et al., Nature Communications, 17 July 2020): local eligibility traces multiplied by neuron-specific learning signals approximate the recurrent gradient without backpropagating through time. Its derivation is for spiking recurrent networks; transfer to the M1 Transformer-style F block requires a new derivation and cost analysis.
+- Fast/slow synaptic plasticity (Bicknell & Latham, eLife Reviewed Preprint v1, 24 March 2025): fast error-canceling weight changes can complement slower statistical learning. This is a separate optional ablation, not a second knowledge store and not proof that the same mechanism transfers to M1.
+
+The full 23-November M1a–M1c source document and project-chat transcript were not found in the active branch or Library during this run. This section records only the directly available M1c direction and marks the unresolved rule details [OPEN]; it does not reconstruct the missing source.
