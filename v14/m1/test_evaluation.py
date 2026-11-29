@@ -68,7 +68,7 @@ class EvaluationTests(unittest.TestCase):
     def test_streaming_errors_use_dataset_primary_channel(self):
         start = datetime(2020, 1, 1)
         rows = []
-        for i in range(1200):
+        for i in range(2000):
             a = 1.0 + 0.1 * np.sin(i / 17.0)
             b = 10.0 + 2.0 * np.cos(i / 23.0)
             rows.append(MinuteRow(start + timedelta(minutes=i), (float(a), float(b))))
