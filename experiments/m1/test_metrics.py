@@ -71,6 +71,7 @@ class MetricTests(unittest.TestCase):
         )
         self.assertEqual(result["schema"], "m1.clean-room.experiment-result.v2")
         self.assertEqual(result["metric_definition"]["primary_channel"], "Global_active_power")
+        self.assertIn("not comparable to v2", result["metric_definition"]["legacy_v1_compatibility"])
         self.assertEqual(len(result["runs"]), 4)
         self.assertEqual(result["paired_block_bootstrap"]["seed_ids"], [11, 22])
         self.assertAlmostEqual(result["paired_block_bootstrap"]["models"]["zero"]["delta_vs_reference"], 1.0)

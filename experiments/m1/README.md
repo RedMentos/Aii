@@ -40,6 +40,7 @@ No real UCI file was available in this execution environment: the Library search
 - Direct-MAE and Raw-GRU see the same X/S/calendar information and predict raw-unit Y.
 - Frozen and random-context probes use the same linear readout and train-only scaler.
 - Primary metric is per-origin MAE for DataConfig.primary_channel (default Global_active_power) over forecast steps 15..60; prefix MAE uses that same channel. Other channels are reported separately, with no cross-unit average used as the primary endpoint.
+- Result schema v2 corrects the older v1 all-channel primary metric. The earlier aggregate-only v1 artifact cannot supply per-origin primary-channel errors or a paired primary-channel confidence interval; it must be rerun from the local raw UCI file before any v2 comparison or promotion.
 - The full design and open choices are in JEPA_DESIGN.md. DLinear is a published baseline control, not a claim that the JEPA model is better; compare all models on identical accepted origins.
 
 ## Dependencies

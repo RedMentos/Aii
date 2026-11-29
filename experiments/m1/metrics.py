@@ -148,7 +148,8 @@ def evaluate_suite(
         "metric_definition": {
             "primary": f"mean absolute error over forecast steps {primary_start}..{primary_end} for configured primary channel {dataset.config.primary_channel!r}, per origin",
             "primary_channel": dataset.config.primary_channel,
-            "secondary": "per_channel_mae, per_horizon_channel_mae and all_channel_mae_at_horizons are descriptive; no cross-unit channel average is used as the primary endpoint",
+            "secondary": "per_channel_mae, per_horizon_channel_mae, per_horizon_mae and all_channel_mae_at_horizons are descriptive; no cross-unit channel average is used as the primary endpoint",
+            "legacy_v1_compatibility": "v1 primary_mae used an all-channel average and is not comparable to v2; v1 aggregate artifacts lack per-origin primary-channel errors, so a fresh validation run is required for the v2 paired bootstrap",
             "reported_prefix_horizons": list(report_horizons),
             "bootstrap": "paired non-overlapping temporal blocks over the configured primary channel; block sums/counts preserve the per-window mean; paired deltas averaged across seeds",
         },
