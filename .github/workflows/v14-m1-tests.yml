@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   data-python:
-    name: DATA tests (Python \${{ matrix.python-version }})
+    name: DATA tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: \${{ matrix.python-version }}
+          python-version: ${{ matrix.python-version }}
       - run: python -m pip install --upgrade pip numpy
       - run: python -m unittest v14.m1.test_data v14.m1.test_array_data -v
 
