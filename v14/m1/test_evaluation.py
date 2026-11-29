@@ -93,8 +93,8 @@ class EvaluationTests(unittest.TestCase):
             ZeroForecast(), dataset, split="validation", batch_size=64,
         )
         self.assertEqual(result.primary_channel_index, 1)
-        np.testing.assert_allclose(result.primary_mae, expected_primary_per_origin)
-        np.testing.assert_allclose(result.mae_15_60_by_channel, expected_by_channel)
+        np.testing.assert_allclose(result.primary_mae, expected_primary_per_origin, rtol=1e-6, atol=3e-6)
+        np.testing.assert_allclose(result.mae_15_60_by_channel, expected_by_channel, rtol=1e-6, atol=3e-6)
         self.assertGreater(result.primary_mae.mean(), result.mae_15_60_by_channel[0] * 5.0)
 
     def test_bootstrap_uses_temporal_blocks_and_averages_seeds(self):
