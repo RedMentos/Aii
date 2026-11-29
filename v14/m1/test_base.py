@@ -163,7 +163,32 @@ class BaseArchitectureTests(unittest.TestCase):
 
     def test_invalid_model_config_is_rejected(self):
         with self.assertRaises(ValueError):
-            BaseConfig(channels=2, horizon=3, predictor_steps=3)
+            BaseConfig(channels=2, horizon=3, predictor_steps=0)
+
+    def test_positive_recurrence_depth_is_not_architecture_capped(self):
+        config = BaseConfig(
+            channels=2, horizon=3, latent_dim=16, hidden_dim=32,
+            predictor_steps=8,
+        )
+        model = M1JEPA(config)
+        output = model(bundle(), torch.randn(4, 3, 2))
+        self.assertEqual(model.predictor.steps, 8)
+        self.assertEqual(tuple(output["prediction"].shape), (4, 16))
+        model.latent_prediction_loss(output).backward()
+        self.assertTrue(all(parameter.grad is not None for parameter in model.predictor.F.parameters()))
+
+        # Runtime overrides are budgets, not a fixed architecture whitelist.
+        self.assertEqual(tuple(model.predictor(output["context"], steps=12).shape), (4, 16))
+        unshared = UnsharedWeightPredictor(16, 32, 3)
+        self.assertEqual(len(unshared.blocks), 3)
+        self.assertEqual(tuple(unshared(output["context"]).shape), (4, 16))
+
+        self.assertGreater(
+            predictor_macs_per_example(16, 32, 8),
+            predictor_macs_per_example(16, 32, 4),
+        )
+        controls = m1b_predictor_control_configs(config)
+        self.assertEqual(controls["shared_recurrent"].predictor_steps, 8)
 
 
 if __name__ == "__main__":
