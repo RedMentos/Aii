@@ -154,6 +154,14 @@ The initial protocol sweep uses T=1/2/4. Both shared and unshared predictors acc
 
 These width matches are still [ENTWURF]. The pilot must record the resulting budgets and enforce a preregistered matching tolerance; the analytic MAC estimate is not a substitute for profiler-measured FLOPs/runtime. Initial T=2 and T=4 models must be trained from scratch with their own seeds; additional depths are separate exploratory conditions.
 
+### Recurrent activity trace — [CODE_PRESENT] / [SYNTHETIC_TESTED]
+
+The opt-in `forward_with_trace()` path is available on both shared and unshared predictors and is exposed through `M1JEPA.forward_with_trace()`. Each F-step returns the normalized input, both hidden-layer pre-activations and activations, the residual update, and the resulting latent state. `RecurrentActivityTrace.summary()` emits detached per-step input/output/update RMS, relative update RMS, and cosine-to-previous-state telemetry.
+
+The ordinary `forward()` and training paths are unchanged; no trace tensors are allocated unless the trace API is called. Captured tensors retain their autograd graph for controlled analysis. This is in-memory observability only: it is **not** a parameter-specific eligibility trace, persisted telemetry, learning signal, weight update, or M1c implementation. Trace storage grows with the requested recurrence depth, so it is an experiment/debug path rather than a default mobile runtime path.
+
+The exact tests compare traced and untraced outputs for shared and unshared predictors, verify the JEPA consumer, check T=12 trace length, finite summaries, and gradient flow. The model-level path is tested synthetically; no UCI forecast gate is passed by this instrumentation.
+
 ## Not yet implemented
 
 End-to-end multi-seed baseline execution, the full probe/JEPA capacity and tuning-budget audit, the validation pilot, preregistration authoring/locking, empirical MAE-vs-JEPA result comparisons, and any UCI real-data run. The model classes and train/validation loops exist, but no M1 gate has passed.
