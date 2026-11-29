@@ -22,3 +22,25 @@ This file is a dated supplement because the expected current V14_USER_NEXT_ACTIO
 4. Continue M1b compute-/parameter-matched recurrence tests, then evaluate M1c against BPTT with delayed-signal negative controls.
 
 No production model, weights, installed model, Android permission, device data or deployment state was changed. No model download or device action is requested.
+
+
+## 2026-11-29 follow-up — verified state
+
+- Research/Perception PR: [#2582](https://github.com/RedMentos/Aii/pull/2582), draft and stacked on Boss PR #2452; it must not be merged independently of its parent.
+- Exact head: `6cd4e12a6fae76bde34614829ca0c4c8e1977d0e` at the end of the code/test checkpoint; subsequent documentation commits are on the same branch.
+- Code: `v14/m1/base.py` now exposes opt-in shared/unshared/JEPA recurrent activity traces and fixes the T-dependent unshared parameter-count formula. Tests cover output parity, gradient flow, T=12 traces and summary telemetry.
+- Regression fixes: the streaming fixture now has a nonempty validation range; float32 comparisons use measured tolerances; the inherited Python 3.14 data workflow no longer imports the PyTorch-dependent evaluation module.
+- Exact CI at code checkpoint: run `46226245832` PASS (Python 3.13 full M1 suite: 67 tests; DATA: 36 tests on Python 3.13 and 36 on Python 3.14). Legacy workflow run `46226245805` PASS (Python 3.13 DATA 36 + BASE/training/baselines 25; Python 3.14 DATA 36).
+- LOCAL_LINUX scratch equivalence checks PASS, but exact local repository checkout/tests remain BLOCKED because GitHub DNS did not resolve. CI is the exact repository test evidence.
+- M1 remains [ENTWURF]: no preregistered five-seed UCI M1a result, no accepted M1b forecast gain, no M1c parameter-specific eligibility update, no persistent trace sink, and no checkpoint/restart or retention proof.
+- Redmi/Termux: REDMI_UNVERIFIED. No device is connected to this run; no deployment, installed-model change, weight change, permission change or user-data action occurred.
+- The exact 23-November M1a–M1c source PDF and project-chat transcript remain unavailable in the active branch/Library. The current user-supplied architecture correction is preserved; missing historical details are not reconstructed. `V14_WORK_BOARD.json` and `V14_LIVE_WORKPLAN.md` are absent from this isolated branch, so this file is a dated supplement, not a replacement board/workplan.
+
+### Next concrete action
+
+1. Boss/Integrator: merge or otherwise stabilize parent PR #2452 first, then rebase this draft #2582 onto the exact integrated parent SHA and rerun the full matrix.
+2. Research/Perception: add actual-yielded-batch and encoder-call manifest telemetry, then execute the preregistered five-seed M1a validation with Global_active_power as the primary channel, per-origin paired temporal-block intervals, secondary channels separate, and checkpoint reload equivalence.
+3. Only after M1a/M1b trajectory evidence, prototype M1c parameter-specific eligibility against BPTT with shuffled/delayed-signal negatives, persistent weight diffs, restart, retention and regression evidence.
+4. Restore the real 23-Nov source file/project-chat record and current operational board/workplan from their authoritative source before changing any [LOCKED] architecture detail.
+
+No user action is required.
