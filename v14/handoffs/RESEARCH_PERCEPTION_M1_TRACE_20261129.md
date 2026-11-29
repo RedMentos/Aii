@@ -5,7 +5,7 @@
 - PR: https://github.com/RedMentos/Aii/pull/2582 — DRAFT, stacked on Boss PR #2452; do not merge independently.
 - Branch: `research-perception/v14-m1-variable-depth-primary-metric-20261129`.
 - Code checkpoint: `6cd4e12a6fae76bde34614829ca0c4c8e1977d0e`.
-- Latest documentation handoff head: `4f8845bdc3775b95e88c417f721a8b062c4feebe`.
+- Latest documentation handoff head before final readback: `4f8845bdc3775b95e88c417f721a8b062c4feebe`; final branch head after this update is recorded below.
 - Release/deployment: NOT_RELEASED / NOT_DEPLOYED.
 
 ## Concrete changes
@@ -65,3 +65,13 @@
 4. Restore the authoritative 23-Nov source file/project-chat record and operational board/workplan before changing any [LOCKED] architecture detail.
 
 No user action is required.
+
+
+## Final docs-head and device readback
+
+- Final branch head before this handoff update: `9da3ce4c552cbefdde7e515cf215df024311451c`.
+- Exact docs-head CI run `46226668397`: PASS — Python 3.13 full M1 suite 67/67; DATA 36/36 on Python 3.13 and 3.14.
+- Legacy workflow run `46226668421`: PASS — DATA 36/36 on Python 3.13 and 3.14; BASE/training/baselines 25/25 on Python 3.13.
+- Latest private V13OBS #115 is still the historical 2026-11-24 `STOPPED_BY_USER` snapshot. #1904's 2026-11-28 updates report no fresh authenticated device receipt; updater UNKNOWN. Historical UP_TO_DATE metadata is not current installation proof. REDMI_UNVERIFIED; no device action was attempted.
+- The 2026-11-28 architecture-alignment handoff comment on #1984 was read and used as the recovered summary of the 23-Nov project conversation. The exact M1a–M1c PDF and full transcript remain unavailable.
+- The current shared workboard/workplan are not present on this isolated M1 branch. The older continuity-branch copies at 8d93236 end at Nov-23 run-11/12 and do not incorporate the new M1 architecture correction. Boss/Integrator must restore/synchronize the authoritative shared records after an immutable backup.
