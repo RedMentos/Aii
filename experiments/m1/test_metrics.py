@@ -84,10 +84,12 @@ class MetricTests(unittest.TestCase):
         first = ArrayDataset(rows_large, ("Global_active_power", "Voltage"), config)
         second = ArrayDataset(rows_larger, ("Global_active_power", "Voltage"), config)
         first_result, _ = evaluate_predictor(
-            ZeroPredictor(), first, "validation", seed=3, primary_start=2, primary_end=4
+            ZeroPredictor(), first, "validation", seed=3, primary_start=2, primary_end=4,
+            report_horizons=(1, 2, 4),
         )
         second_result, _ = evaluate_predictor(
-            ZeroPredictor(), second, "validation", seed=3, primary_start=2, primary_end=4
+            ZeroPredictor(), second, "validation", seed=3, primary_start=2, primary_end=4,
+            report_horizons=(1, 2, 4),
         )
         self.assertEqual(first_result["primary_mae"], second_result["primary_mae"])
         self.assertEqual(first_result["primary_mae"], 1.0)
