@@ -32,6 +32,8 @@ def evaluate_predictor(
     """One-pass evaluation; primary score is per-origin MAE over steps 15..60."""
     horizon = dataset.config.horizon
     channels = len(dataset.channels)
+    primary_channel = dataset.config.primary_channel
+    primary_channel_index = dataset.channels.index(primary_channel)
     if type(seed) is not int:
         raise ValueError("seed must be an integer")
     if type(primary_start) is not int or type(primary_end) is not int:
@@ -45,6 +47,7 @@ def evaluate_predictor(
         raise ValueError("report_horizons must be strictly increasing and unique")
 
     horizon_abs = np.zeros(horizon, dtype=np.float64)
+    primary_horizon_abs = np.zeros(horizon, dtype=np.float64)
     channel_abs = np.zeros(channels, dtype=np.float64)
     horizon_channel_abs = np.zeros((horizon, channels), dtype=np.float64)
     primary_errors: list[np.ndarray] = []
@@ -58,10 +61,11 @@ def evaluate_predictor(
             raise ValueError("prediction shape/non-finite mismatch")
         error = np.abs(prediction - target)
         horizon_abs += error.sum(axis=(0, 2))
+        primary_horizon_abs += error[:, :, primary_channel_index].sum(axis=0)
         channel_abs += error.sum(axis=(0, 1))
         horizon_channel_abs += error.sum(axis=0)
-        primary = error[:, primary_start - 1:primary_end, :]
-        primary_errors.append(primary.mean(axis=(1, 2)))
+        primary = error[:, primary_start - 1:primary_end, primary_channel_index]
+        primary_errors.append(primary.mean(axis=1))
         origin_ids.append(dataset._minute_ids[batch.origin_indices].copy())
         n_windows += len(batch.origin_indices)
 
@@ -74,7 +78,12 @@ def evaluate_predictor(
         "seed": seed,
         "split": split,
         "n_windows": n_windows,
+        "primary_channel": primary_channel,
         "mae_at_horizons": {
+            str(h): float(primary_horizon_abs[:h].sum() / (n_windows * h))
+            for h in horizons
+        },
+        "all_channel_mae_at_horizons": {
             str(h): float(horizon_abs[:h].sum() / (n_windows * h * channels))
             for h in horizons
         },
@@ -130,16 +139,19 @@ def evaluate_suite(
         block_len_minutes=block_len_minutes, n_resamples=n_resamples, seed=bootstrap_seed,
     )
     return {
-        "schema": "m1.clean-room.experiment-result.v1",
+        "schema": "m1.clean-room.experiment-result.v2",
         "code_commit": code_commit,
         "split": split,
         "dataset_sha256": dataset.dataset_sha256,
         "data_config_sha256": dataset.config_sha256,
         "split_boundaries_sha256": dataset.split_sha256,
         "metric_definition": {
-            "primary": f"mean absolute error over forecast steps {primary_start}..{primary_end}, all channels, per origin",
+            "primary": f"mean absolute error over forecast steps {primary_start}..{primary_end} for configured primary channel {dataset.config.primary_channel!r}, per origin",
+            "primary_channel": dataset.config.primary_channel,
+            "secondary": "per_channel_mae, per_horizon_channel_mae, per_horizon_mae and all_channel_mae_at_horizons are descriptive; no cross-unit channel average is used as the primary endpoint",
+            "legacy_v1_compatibility": "v1 primary_mae used an all-channel average and is not comparable to v2; v1 aggregate artifacts lack per-origin primary-channel errors, so a fresh validation run is required for the v2 paired bootstrap",
             "reported_prefix_horizons": list(report_horizons),
-            "bootstrap": "paired non-overlapping temporal blocks; block sums/counts preserve the per-window mean; paired deltas averaged across seeds",
+            "bootstrap": "paired non-overlapping temporal blocks over the configured primary channel; block sums/counts preserve the per-window mean; paired deltas averaged across seeds",
         },
         "runs": metrics_rows,
         "paired_block_bootstrap": bootstrap,

@@ -5,7 +5,18 @@ import unittest
 
 import numpy as np
 
-from experiments.m1.bootstrap import WindowErrorSeries, paired_block_bootstrap
+from datetime import datetime, timedelta
+
+from experiments.m1.array_data import ArrayDataset
+from experiments.m1.bootstrap import WindowErrorSeries, collect_window_errors, paired_block_bootstrap
+from experiments.m1.data import DataConfig, MinuteRow
+
+
+class ZeroPredictor:
+    name = "zero"
+
+    def predict(self, batch):
+        return np.zeros_like(batch.target)
 
 
 class PairedBlockBootstrapTests(unittest.TestCase):
@@ -59,6 +70,24 @@ class PairedBlockBootstrapTests(unittest.TestCase):
         self.assertEqual(result["block_len_minutes"], 7 * 1440)
         self.assertEqual(result["block_anchor_minute_id"], int(origins[0]))
         self.assertEqual(result["n_blocks"], 2)
+
+    def test_collect_window_errors_uses_configured_primary_channel(self):
+        start = datetime(2020, 1, 1)
+        rows = [
+            MinuteRow(start + timedelta(minutes=i), (1.0, 220.0))
+            for i in range(1200)
+        ]
+        config = DataConfig(
+            input_length=8, horizon=4, max_candidate_input_length=8,
+            seasonal_lags=(4, 8), primary_channel="Global_active_power",
+            train_fraction=0.70, validation_fraction=0.15,
+        )
+        dataset = ArrayDataset(rows, ("Global_active_power", "Voltage"), config)
+        series = collect_window_errors(
+            ZeroPredictor(), dataset, "validation", seed=17,
+            primary_start=2, primary_end=4, batch_size=32,
+        )
+        self.assertTrue(np.all(series.primary_mae == 1.0))
 
     def test_results_are_deterministic_for_fixed_seed(self):
         first = paired_block_bootstrap(self._series(), reference_model="reference", n_resamples=50, seed=8)

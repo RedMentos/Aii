@@ -25,7 +25,7 @@ No real UCI file was available in this execution environment: the Library search
 - baselines.py: persistence, seasonal persistence, train mean/median, Ridge-AR and LAD-AR.
 - raw_probes.py: linear raw-window and nonlinear raw-window MLP controls.
 - bootstrap.py: paired temporal-block bootstrap with block-sum/count weighting, including partial blocks. The block-length field is expressed in minute rows; 10,080 minutes (7 days) is only the current default.
-- metrics.py: prefix-horizon and primary MAE, per-origin errors, paired multi-model/seed evaluation and atomic result persistence.
+- metrics.py: prefix-horizon and primary-channel MAE, per-origin errors, paired multi-model/seed evaluation and atomic result persistence. The primary endpoint uses DataConfig.primary_channel (default Global_active_power); other channels remain separate descriptive metrics rather than being averaged across incompatible units.
 - jepa.py: EMA JEPA, Direct-MAE, frozen-context linear probe, random-context probe factory, train-only channel standardization and collapse telemetry.
 - dlinear.py: matched-information DLinear and NLinear controls; DLinear uses replicate-edge trend/residual decomposition, while NLinear centers X on its last value. Both include a future-known S/calendar branch and bind look-back length at construction.
 - gru.py: supervised Raw-GRU using the same X/S/calendar information.
@@ -39,7 +39,8 @@ No real UCI file was available in this execution environment: the Library search
 - EMA target encoder sees standardized future Y only; it is stop-gradient.
 - Direct-MAE and Raw-GRU see the same X/S/calendar information and predict raw-unit Y.
 - Frozen and random-context probes use the same linear readout and train-only scaler.
-- Primary metric is per-origin MAE across all configured channels over forecast steps 15..60; prefix MAE at 15/30/60 is also reported.
+- Primary metric is per-origin MAE for DataConfig.primary_channel (default Global_active_power) over forecast steps 15..60; prefix MAE uses that same channel. Other channels are reported separately, with no cross-unit average used as the primary endpoint.
+- Result schema v2 corrects the older v1 all-channel primary metric. The earlier aggregate-only v1 artifact cannot supply per-origin primary-channel errors or a paired primary-channel confidence interval; it must be rerun from the local raw UCI file before any v2 comparison or promotion.
 - The full design and open choices are in JEPA_DESIGN.md. DLinear is a published baseline control, not a claim that the JEPA model is better; compare all models on identical accepted origins.
 
 ## Dependencies

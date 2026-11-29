@@ -13,7 +13,7 @@ For each origin t:
 
 Every deployed predictor receives X, S and C_future. Y is visible only to the training loss or the JEPA target encoder. It must never enter the online context path or predictor inputs.
 
-The first experiment fixes H=60 and reports prefix MAE at 15/30/60 plus the primary mean MAE over steps 15..60, all selected channels.
+The first experiment fixes H=60 and reports prefix MAE at 15/30/60 plus the primary mean MAE over steps 15..60 for DataConfig.primary_channel (default Global_active_power). Other channels are reported separately; their different physical units are not averaged into the primary endpoint.
 
 ## 2. JEPA path (T=1)
 
@@ -58,7 +58,8 @@ Do not infer collapse-free behavior from a finite loss alone. A collapse gate ne
 
 - Fixed calendar split and 10,140-row gap are defined in data.py.
 - Fit channel scaling and model weights only on train. Select hyperparameters/checkpoints on validation. The scaler is serialized with the checkpoint and may not be fitted on validation or test.
-- Compare all models on identical accepted forecast origins.
+- Compare all models on identical accepted forecast origins. The primary metric and paired bootstrap use DataConfig.primary_channel (default Global_active_power); report other channels separately rather than averaging heterogeneous physical units.
+- Result schema v2 corrects the earlier v1 all-channel primary metric. A v1 aggregate artifact cannot be retrofitted with per-origin primary-channel errors or a paired channel-specific interval; rerun validation from the raw data before comparison.
 - Bootstrap paired per-origin primary MAE by non-overlapping temporal blocks; use the same sampled blocks for every model and seed. The preregistered bootstrap_block_len is in minute rows; current default is 10,080 (7 days), anchored to the first accepted origin. Aggregate block sums/counts so short edge blocks do not receive the same weight as full blocks.
 - Report seed variance separately from temporal uncertainty.
 - Test-year access remains gated by exact config/split/data hashes, complete preregistration and exact executing commit SHA, plus a durable access event.
