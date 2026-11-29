@@ -60,6 +60,8 @@ def forecast_metrics(
     p = np.asarray(prediction, dtype=np.float64)
     if y.shape != p.shape or y.ndim != 3 or y.shape[1] < 60:
         raise ValueError("target and prediction must share shape [windows, horizon>=60, channels]")
+    if y.shape[0] < 1:
+        raise ValueError("metrics require at least one forecast window")
     if not np.isfinite(y).all() or not np.isfinite(p).all():
         raise ValueError("metrics require finite target and prediction values")
     _validate_primary_channel_index(primary_channel_index, y.shape[-1])
@@ -86,6 +88,8 @@ def per_window_primary_mae(
     p = np.asarray(prediction, dtype=np.float64)
     if y.shape != p.shape or y.ndim != 3 or y.shape[1] < 60:
         raise ValueError("target and prediction must share shape [windows, horizon>=60, channels]")
+    if y.shape[0] < 1:
+        raise ValueError("metrics require at least one forecast window")
     if not np.isfinite(y).all() or not np.isfinite(p).all():
         raise ValueError("metrics require finite target and prediction values")
     _validate_primary_channel_index(primary_channel_index, y.shape[-1])
@@ -114,13 +118,20 @@ def paired_block_bootstrap(
     """
     if model_a not in errors_by_model or model_b not in errors_by_model:
         raise KeyError("both requested model names must be present")
-    origins = np.asarray(origin_indices, dtype=np.int64)
+    raw_origins = np.asarray(origin_indices)
+    if raw_origins.ndim != 1 or not np.issubdtype(raw_origins.dtype, np.integer):
+        raise ValueError("origin_indices must be a one-dimensional integer array")
+    origins = raw_origins.astype(np.int64, copy=False)
+    if np.any(origins < 0):
+        raise ValueError("origin_indices must be non-negative raw minute indices")
     a = np.asarray(errors_by_model[model_a], dtype=np.float64)
     b = np.asarray(errors_by_model[model_b], dtype=np.float64)
-    if a.ndim != 2 or b.shape != a.shape or a.shape[1] != origins.size:
-        raise ValueError("model errors must share shape [seeds, windows] aligned to origin_indices")
-    if origins.size < 1 or block_length < 1 or n_bootstrap < 1:
-        raise ValueError("origins, block_length and n_bootstrap must be positive")
+    if a.ndim != 2 or b.shape != a.shape or a.shape[1] != origins.size or a.shape[0] < 1:
+        raise ValueError("model errors must share shape [seeds>=1, windows] aligned to origin_indices")
+    if origins.size < 1 or type(block_length) is not int or block_length < 1:
+        raise ValueError("origins and integer block_length must be positive")
+    if type(n_bootstrap) is not int or n_bootstrap < 1:
+        raise ValueError("n_bootstrap must be a positive integer")
     if not 0.0 < confidence_level < 1.0:
         raise ValueError("confidence_level must be in (0, 1)")
     if not np.isfinite(a).all() or not np.isfinite(b).all():
