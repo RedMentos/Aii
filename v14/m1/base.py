@@ -31,8 +31,8 @@ class BaseConfig:
     def __post_init__(self) -> None:
         if min(self.channels, self.horizon, self.latent_dim, self.hidden_dim) < 1:
             raise ValueError("channel, horizon and model dimensions must be positive")
-        if self.predictor_steps not in (1, 2, 4):
-            raise ValueError("predictor_steps must be one of the preregistered values 1, 2, 4")
+        if type(self.predictor_steps) is not int or self.predictor_steps < 1:
+            raise ValueError("predictor_steps must be a positive integer")
         if self.predictor_kind not in {"shared", "unshared"}:
             raise ValueError("predictor_kind must be shared or unshared")
         if not 0.0 <= self.ema_decay < 1.0:
@@ -72,6 +72,19 @@ class SharedTokenEncoder(nn.Module):
         self.type_embedding = nn.Embedding(4, latent_dim)
         self.pool_score = nn.Linear(latent_dim, 1, bias=False)
         self.output_norm = nn.LayerNorm(latent_dim)
+        # Runtime-only counters; deliberately excluded from state_dict/checkpoints.
+        self._encode_context_calls = 0
+        self._encode_target_calls = 0
+
+    def reset_call_counts(self) -> None:
+        self._encode_context_calls = 0
+        self._encode_target_calls = 0
+
+    def call_counts(self) -> dict[str, int]:
+        return {
+            "context_encoder_calls": self._encode_context_calls,
+            "target_encoder_calls": self._encode_target_calls,
+        }
 
     def _pool(self, values: Tensor, type_id: int) -> Tensor:
         if values.ndim != 3:
@@ -86,6 +99,7 @@ class SharedTokenEncoder(nn.Module):
         return torch.sum(tokens * weights.unsqueeze(-1), dim=1)
 
     def encode_context(self, bundle: InputBundle) -> Tensor:
+        self._encode_context_calls += 1
         device = self.channel_projection.weight.device
         dtype = self.channel_projection.weight.dtype
         x = torch.as_tensor(bundle.x, device=device, dtype=dtype)
@@ -114,6 +128,7 @@ class SharedTokenEncoder(nn.Module):
         return self.output_norm(combined)
 
     def encode_target(self, target: Tensor) -> Tensor:
+        self._encode_target_calls += 1
         target = torch.as_tensor(
             target, device=self.channel_projection.weight.device,
             dtype=self.channel_projection.weight.dtype,
@@ -121,6 +136,51 @@ class SharedTokenEncoder(nn.Module):
         if target.ndim != 3 or target.shape[-1] != self.channel_projection.in_features:
             raise ValueError("target must be [batch, horizon, channels]")
         return self.output_norm(self._pool(target, self.TYPE_TARGET))
+
+
+@dataclass(frozen=True)
+class PredictorStepTrace:
+    """One recurrent F-step's activations; tensors retain the autograd graph."""
+    normalized_input: Tensor
+    pre_activation_1: Tensor
+    activation_1: Tensor
+    pre_activation_2: Tensor
+    activation_2: Tensor
+    residual_update: Tensor
+    output: Tensor
+
+
+@dataclass(frozen=True)
+class RecurrentActivityTrace:
+    """Opt-in, in-memory trace of a complete recurrent predictor trajectory."""
+    initial_state: Tensor
+    steps: tuple[PredictorStepTrace, ...]
+    prediction: Tensor
+
+    def summary(self) -> tuple[dict[str, float | int], ...]:
+        """Return detached scalar telemetry; this is observation, not eligibility."""
+        rows: list[dict[str, float | int]] = []
+        previous = self.initial_state
+        for index, step in enumerate(self.steps, start=1):
+            before = previous.detach().float()
+            after = step.output.detach().float()
+            update = step.residual_update.detach().float()
+            input_rms = float(before.square().mean().sqrt().item())
+            output_rms = float(after.square().mean().sqrt().item())
+            update_rms = float(update.square().mean().sqrt().item())
+            cosine = float(
+                F.cosine_similarity(before, after, dim=-1, eps=1e-8).mean().item()
+            )
+            rows.append({
+                "step": index,
+                "input_rms": input_rms,
+                "output_rms": output_rms,
+                "update_rms": update_rms,
+                "relative_update_rms": update_rms / max(input_rms, 1e-8),
+                "cosine_to_previous": cosine,
+            })
+            previous = step.output
+        return tuple(rows)
 
 
 class PredictorF(nn.Module):
@@ -135,9 +195,40 @@ class PredictorF(nn.Module):
             nn.GELU(),
             nn.Linear(hidden_dim, latent_dim),
         )
+        # Runtime-only counter for actual F-block invocations, not configured depth.
+        self._forward_calls = 0
+
+    @property
+    def forward_calls(self) -> int:
+        return self._forward_calls
+
+    def reset_forward_calls(self) -> None:
+        self._forward_calls = 0
 
     def forward(self, state: Tensor) -> Tensor:
+        self._forward_calls += 1
         return state + self.network(self.norm(state))
+
+    def forward_with_trace(self, state: Tensor) -> tuple[Tensor, PredictorStepTrace]:
+        """Run the exact F path while exposing activations for this recurrence step."""
+        self._forward_calls += 1
+        normalized = self.norm(state)
+        pre_1 = self.network[0](normalized)
+        act_1 = self.network[1](pre_1)
+        pre_2 = self.network[2](act_1)
+        act_2 = self.network[3](pre_2)
+        update = self.network[4](act_2)
+        output = state + update
+        trace = PredictorStepTrace(
+            normalized_input=normalized,
+            pre_activation_1=pre_1,
+            activation_1=act_1,
+            pre_activation_2=pre_2,
+            activation_2=act_2,
+            residual_update=update,
+            output=output,
+        )
+        return output, trace
 
 
 class PredictorG(nn.Module):
@@ -159,28 +250,46 @@ class SharedWeightPredictor(nn.Module):
     """Predictor is G(F^T(z)); one F parameter set is reused T times."""
     def __init__(self, latent_dim: int, hidden_dim: int, steps: int):
         super().__init__()
-        if steps not in (1, 2, 4):
-            raise ValueError("predictor steps must be 1, 2 or 4")
+        if type(steps) is not int or steps < 1:
+            raise ValueError("predictor steps must be a positive integer")
         self.steps = steps
         self.F = PredictorF(latent_dim, hidden_dim)
         self.G = PredictorG(latent_dim, hidden_dim)
 
     def forward(self, context_latent: Tensor, *, steps: int | None = None) -> Tensor:
         count = self.steps if steps is None else steps
-        if count not in (1, 2, 4):
-            raise ValueError("predictor steps must be 1, 2 or 4")
+        if type(count) is not int or count < 1:
+            raise ValueError("predictor steps must be a positive integer")
         state = context_latent
         for _ in range(count):
             state = self.F(state)
         return self.G(state)
+
+    def forward_with_trace(
+        self, context_latent: Tensor, *, steps: int | None = None
+    ) -> tuple[Tensor, RecurrentActivityTrace]:
+        """Opt-in full trajectory capture; the normal forward path stays allocation-light."""
+        count = self.steps if steps is None else steps
+        if type(count) is not int or count < 1:
+            raise ValueError("predictor steps must be a positive integer")
+        initial = context_latent
+        state = initial
+        trace_steps: list[PredictorStepTrace] = []
+        for _ in range(count):
+            state, step_trace = self.F.forward_with_trace(state)
+            trace_steps.append(step_trace)
+        prediction = self.G(state)
+        return prediction, RecurrentActivityTrace(
+            initial_state=initial, steps=tuple(trace_steps), prediction=prediction
+        )
 
 
 class UnsharedWeightPredictor(nn.Module):
     """Depth-T control with independent F blocks and the same final G head."""
     def __init__(self, latent_dim: int, hidden_dim: int, steps: int):
         super().__init__()
-        if steps not in (1, 2, 4):
-            raise ValueError("predictor steps must be 1, 2 or 4")
+        if type(steps) is not int or steps < 1:
+            raise ValueError("predictor steps must be a positive integer")
         self.steps = steps
         self.blocks = nn.ModuleList(
             PredictorF(latent_dim, hidden_dim) for _ in range(steps)
@@ -192,6 +301,21 @@ class UnsharedWeightPredictor(nn.Module):
         for block in self.blocks:
             state = block(state)
         return self.G(state)
+
+    def forward_with_trace(
+        self, context_latent: Tensor
+    ) -> tuple[Tensor, RecurrentActivityTrace]:
+        """Capture each independent F block without changing the ordinary forward path."""
+        initial = context_latent
+        state = initial
+        trace_steps: list[PredictorStepTrace] = []
+        for block in self.blocks:
+            state, step_trace = block.forward_with_trace(state)
+            trace_steps.append(step_trace)
+        prediction = self.G(state)
+        return prediction, RecurrentActivityTrace(
+            initial_state=initial, steps=tuple(trace_steps), prediction=prediction
+        )
 
 
 def make_predictor(config: BaseConfig) -> nn.Module:
@@ -205,7 +329,7 @@ def predictor_parameter_count(predictor: nn.Module) -> int:
 
 def predictor_macs_per_example(latent_dim: int, hidden_dim: int, steps: int) -> int:
     """Analytic Linear-layer MAC estimate for this explicit predictor graph."""
-    if min(latent_dim, hidden_dim) < 1 or steps not in (1, 2, 4):
+    if min(latent_dim, hidden_dim) < 1 or type(steps) is not int or steps < 1:
         raise ValueError("invalid predictor dimensions or recurrence depth")
     f_macs = 2 * latent_dim * hidden_dim + hidden_dim * hidden_dim
     g_macs = 2 * latent_dim * hidden_dim
@@ -214,7 +338,7 @@ def predictor_macs_per_example(latent_dim: int, hidden_dim: int, steps: int) -> 
 
 def matched_predictor_width_estimates(hidden_dim: int, steps: int) -> dict[str, int]:
     """Protocol starting estimates; actual graph parameters/MACs must still be measured."""
-    if hidden_dim < 1 or steps not in (1, 2, 4):
+    if hidden_dim < 1 or type(steps) is not int or steps < 1:
         raise ValueError("invalid width or recurrence depth")
     root = math.sqrt(steps)
     return {
@@ -226,8 +350,8 @@ def matched_predictor_width_estimates(hidden_dim: int, steps: int) -> dict[str, 
 
 def m1b_predictor_control_configs(config: BaseConfig) -> dict[str, BaseConfig]:
     """Construct M1b controls and refine rough widths against actual graph formulas."""
-    if config.predictor_steps not in (2, 4):
-        raise ValueError("M1b predictor controls require T=2 or T=4")
+    if config.predictor_steps < 2:
+        raise ValueError("M1b predictor controls require T>=2")
     d, h, steps = config.latent_dim, config.hidden_dim, config.predictor_steps
     rough = matched_predictor_width_estimates(h, steps)
 
@@ -236,10 +360,10 @@ def m1b_predictor_control_configs(config: BaseConfig) -> dict[str, BaseConfig]:
 
     def unshared_params(width: int) -> int:
         return (
-            depth * width * width
-            + (2 * depth + 2) * d * width
-            + (2 * depth + 1) * width
-            + (3 * depth + 3) * d
+            steps * width * width
+            + (2 * steps + 2) * d * width
+            + (2 * steps + 1) * width
+            + (3 * steps + 3) * d
         )
 
     target_params = shared_params(h)
@@ -301,12 +425,44 @@ class M1JEPA(nn.Module):
         self.target_encoder.requires_grad_(False)
         self.predictor = make_predictor(config)
 
+    def reset_execution_counters(self) -> None:
+        """Reset runtime-only counters without touching model or optimizer state."""
+        self.context_encoder.reset_call_counts()
+        self.target_encoder.reset_call_counts()
+        for module in self.predictor.modules():
+            if isinstance(module, PredictorF):
+                module.reset_forward_calls()
+
+    def execution_counters(self) -> dict[str, int]:
+        """Return actual encoder-method and recurrent-F invocations since reset."""
+        return {
+            "context_encoder_calls": self.context_encoder.call_counts()["context_encoder_calls"],
+            "target_encoder_calls": self.target_encoder.call_counts()["target_encoder_calls"],
+            "predictor_f_calls": sum(
+                module.forward_calls
+                for module in self.predictor.modules()
+                if isinstance(module, PredictorF)
+            ),
+        }
+
     def forward(self, bundle: InputBundle, future_target: Tensor) -> dict[str, Tensor]:
         context = self.context_encoder.encode_context(bundle)
         with torch.no_grad():
             target = self.target_encoder.encode_target(future_target)
         prediction = self.predictor(context)
         return {"context": context, "prediction": prediction, "target": target}
+
+    def forward_with_trace(
+        self, bundle: InputBundle, future_target: Tensor
+    ) -> tuple[dict[str, Tensor], RecurrentActivityTrace]:
+        """Run the normal JEPA views and expose the predictor's internal trajectory."""
+        context = self.context_encoder.encode_context(bundle)
+        with torch.no_grad():
+            target = self.target_encoder.encode_target(future_target)
+        prediction, trace = self.predictor.forward_with_trace(context)
+        return {
+            "context": context, "prediction": prediction, "target": target
+        }, trace
 
     @torch.no_grad()
     def update_target_encoder(self, decay: float | None = None) -> None:
