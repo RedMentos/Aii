@@ -118,7 +118,7 @@ class TrainingLoopTests(unittest.TestCase):
             model = M1JEPA(self.base_cfg)
             report = fit_jepa(model, self.dataset, self.fit_cfg, manifest_path=path)
             raw = path.read_bytes()
-            self.assertTrue(raw.endswith(b"\\n"))
+            self.assertTrue(raw.endswith(b"\n"))
             self.assertFalse(raw.endswith(b"\\\\n"))
             manifest = json.loads(raw.decode("utf-8"))
 
