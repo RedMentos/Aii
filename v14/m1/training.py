@@ -5,7 +5,7 @@ split; test access remains owned by the preregistration gate in ArrayDataset.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Iterable
 
 import math
@@ -45,6 +45,31 @@ class FitConfig:
 
 
 @dataclass(frozen=True)
+class ExecutionCallCounts:
+    """Observed model-call counts for one train or validation phase."""
+    context_encoder_calls: int = 0
+    target_encoder_calls: int = 0
+    predictor_f_calls: int = 0
+
+
+@dataclass(frozen=True)
+class FitEpochTelemetry:
+    """Counts measured from batches actually yielded and methods actually called."""
+    epoch: int
+    training_batches: int
+    training_windows: int
+    training_min_batch_windows: int
+    training_max_batch_windows: int
+    validation_batches: int
+    validation_windows: int
+    validation_min_batch_windows: int
+    validation_max_batch_windows: int
+    optimizer_steps: int
+    training_calls: ExecutionCallCounts
+    validation_calls: ExecutionCallCounts
+
+
+@dataclass(frozen=True)
 class FitReport:
     best_epoch: int
     epochs_run: int
@@ -52,6 +77,37 @@ class FitReport:
     validation_metric: str
     final_training_loss: float
     optimizer_steps: int
+    epoch_telemetry: tuple[FitEpochTelemetry, ...] = ()
+
+    def to_manifest(self) -> dict[str, object]:
+        """Return a JSON-ready, per-epoch manifest; no nominal-batch estimates."""
+        training_calls = {
+            key: sum(getattr(row.training_calls, key) for row in self.epoch_telemetry)
+            for key in ("context_encoder_calls", "target_encoder_calls", "predictor_f_calls")
+        }
+        validation_calls = {
+            key: sum(getattr(row.validation_calls, key) for row in self.epoch_telemetry)
+            for key in ("context_encoder_calls", "target_encoder_calls", "predictor_f_calls")
+        }
+        return {
+            "schema": "v14.m1.fit_report.v1",
+            "best_epoch": self.best_epoch,
+            "epochs_run": self.epochs_run,
+            "best_validation_score": self.best_validation_score,
+            "validation_metric": self.validation_metric,
+            "final_training_loss": self.final_training_loss,
+            "optimizer_steps": self.optimizer_steps,
+            "epoch_telemetry": [asdict(row) for row in self.epoch_telemetry],
+            "totals": {
+                "training_batches": sum(row.training_batches for row in self.epoch_telemetry),
+                "training_windows": sum(row.training_windows for row in self.epoch_telemetry),
+                "validation_batches": sum(row.validation_batches for row in self.epoch_telemetry),
+                "validation_windows": sum(row.validation_windows for row in self.epoch_telemetry),
+                "optimizer_steps": sum(row.optimizer_steps for row in self.epoch_telemetry),
+                "training_calls": training_calls,
+                "validation_calls": validation_calls,
+            },
+        }
 
 
 def _torch_bundle(batch: WindowBatch, device: torch.device) -> InputBundle:
@@ -124,11 +180,14 @@ def _fit_supervised(
     optimizer_steps = 0
     final_loss = float("nan")
     epochs_run = 0
+    epoch_telemetry: list[FitEpochTelemetry] = []
 
     for epoch in range(1, config.epochs + 1):
         model.train()
+        model.reset_execution_counters()
         loss_sum = 0.0
         batches = 0
+        training_batch_sizes: list[int] = []
         for batch in dataset.iter_batches("train", batch_size=config.batch_size):
             bundle = _torch_bundle(batch, target_device)
             target = _torch_target(batch, target_device)
@@ -145,6 +204,7 @@ def _fit_supervised(
             optimizer_steps += 1
             loss_sum += float(loss.detach().item())
             batches += 1
+            training_batch_sizes.append(int(batch.target.shape[0]))
         if not batches:
             raise ValueError("no valid training windows")
         final_loss = loss_sum / batches
@@ -267,11 +327,14 @@ def fit_jepa(
         if not batches:
             raise ValueError("no valid training windows")
         final_loss = loss_sum / batches
+        training_calls = ExecutionCallCounts(**model.execution_counters())
 
         # This validation score is latent prediction loss, not forecasting MAE.
+        model.reset_execution_counters()
         model.eval()
         val_sum = 0.0
         val_batches = 0
+        validation_batch_sizes: list[int] = []
         with torch.no_grad():
             for batch in dataset.iter_batches("validation", batch_size=config.batch_size):
                 output = model(_torch_bundle(batch, target_device), _torch_target(batch, target_device))
@@ -280,10 +343,26 @@ def fit_jepa(
                     raise FloatingPointError("non-finite JEPA validation loss")
                 val_sum += float(val_loss.item())
                 val_batches += 1
+                validation_batch_sizes.append(int(batch.target.shape[0]))
         if not val_batches:
             raise ValueError("no valid validation windows")
+        validation_calls = ExecutionCallCounts(**model.execution_counters())
         validation = val_sum / val_batches
         epochs_run = epoch
+        epoch_telemetry.append(FitEpochTelemetry(
+            epoch=epoch,
+            training_batches=len(training_batch_sizes),
+            training_windows=sum(training_batch_sizes),
+            training_min_batch_windows=min(training_batch_sizes),
+            training_max_batch_windows=max(training_batch_sizes),
+            validation_batches=len(validation_batch_sizes),
+            validation_windows=sum(validation_batch_sizes),
+            validation_min_batch_windows=min(validation_batch_sizes),
+            validation_max_batch_windows=max(validation_batch_sizes),
+            optimizer_steps=batches,
+            training_calls=training_calls,
+            validation_calls=validation_calls,
+        ))
         if validation < best_validation - config.min_delta:
             best_validation = validation
             best_epoch = epoch
@@ -307,6 +386,7 @@ def fit_jepa(
         validation_metric="latent_prediction_L1",
         final_training_loss=final_loss,
         optimizer_steps=optimizer_steps,
+        epoch_telemetry=tuple(epoch_telemetry),
     )
 
 
