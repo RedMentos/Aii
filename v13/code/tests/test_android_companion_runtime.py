@@ -9,12 +9,19 @@ import types
 
 import pytest
 
-from v13 import android_control, android_outcomes, jefbridge
+from v13 import android_control, android_outcomes, android_companion_runtime, jefbridge
 from v13.enlightened_space import EnlightenedSpace
 from v13.contracts import packet
 from v13.android_companion_runtime import AndroidCompanionController
 from v13.android_capabilities import CapabilityRegistry, CapabilityRegistryError
 from v13.store import Store
+
+_ORIGINAL_INTERACTIVE_LOCAL_TTY = android_companion_runtime._is_interactive_local_tty
+
+
+@pytest.fixture(autouse=True)
+def _interactive_local_tty(monkeypatch):
+    monkeypatch.setattr(android_companion_runtime, "_is_interactive_local_tty", lambda: True)
 
 
 
@@ -792,6 +799,91 @@ def _signed_receipt_for_request(
         "key_id": KEY_ID,
         "signature": _sign_test_body(body),
     }
+
+
+def test_interactive_local_tty_requires_both_standard_descriptors(monkeypatch):
+    monkeypatch.setattr(
+        android_companion_runtime, "_is_interactive_local_tty", _ORIGINAL_INTERACTIVE_LOCAL_TTY
+    )
+    calls = []
+
+    def isatty(fd):
+        calls.append(fd)
+        return True
+
+    monkeypatch.setattr(android_companion_runtime.os, "isatty", isatty)
+    assert android_companion_runtime._is_interactive_local_tty() is True
+    assert calls == [0, 1]
+
+
+@pytest.mark.parametrize(
+    ("results", "expected_calls"),
+    [
+        ({0: False, 1: True}, [0]),
+        ({0: True, 1: False}, [0, 1]),
+    ],
+)
+def test_interactive_local_tty_rejects_each_non_tty_descriptor(monkeypatch, results, expected_calls):
+    monkeypatch.setattr(
+        android_companion_runtime, "_is_interactive_local_tty", _ORIGINAL_INTERACTIVE_LOCAL_TTY
+    )
+    calls = []
+
+    def isatty(fd):
+        calls.append(fd)
+        return results[fd]
+
+    monkeypatch.setattr(android_companion_runtime.os, "isatty", isatty)
+    assert android_companion_runtime._is_interactive_local_tty() is False
+    assert calls == expected_calls
+
+
+@pytest.mark.parametrize("error_type", [OSError, ValueError])
+def test_interactive_local_tty_fails_closed_on_descriptor_errors(monkeypatch, error_type):
+    monkeypatch.setattr(
+        android_companion_runtime, "_is_interactive_local_tty", _ORIGINAL_INTERACTIVE_LOCAL_TTY
+    )
+
+    def isatty(_fd):
+        raise error_type("descriptor unavailable")
+
+    monkeypatch.setattr(android_companion_runtime.os, "isatty", isatty)
+    assert android_companion_runtime._is_interactive_local_tty() is False
+
+
+def test_trust_and_android_actions_require_an_interactive_local_tty(tmp_path, monkeypatch):
+    runtime = make_runtime(tmp_path)
+    transport = FakeTransport()
+    controller = AndroidCompanionController(runtime, transport=transport, clock=lambda: 1000.0)
+
+    monkeypatch.setattr(android_companion_runtime, "_is_interactive_local_tty", lambda: False)
+    with pytest.raises(android_control.ControlDenied, match="interactive local Termux TTY"):
+        controller.trust(KEY_ID, True)
+    assert not controller.trust_path.exists()
+
+    with pytest.raises(android_control.ControlDenied, match="interactive local Termux TTY"):
+        controller.launch("com.example.app", True)
+    with pytest.raises(android_control.ControlDenied, match="interactive local Termux TTY"):
+        controller.open_url("https://example.com/", True)
+    assert transport.submitted == []
+    assert runtime.store.rows(
+        "SELECT payload FROM packets WHERE kind='ActionIntent'", ()
+    ) == []
+
+    monkeypatch.setattr(android_companion_runtime, "_is_interactive_local_tty", lambda: True)
+    controller.trust(KEY_ID, True)
+    monkeypatch.setattr(android_companion_runtime, "_is_interactive_local_tty", lambda: False)
+    with pytest.raises(android_control.ControlDenied, match="interactive local Termux TTY"):
+        controller.launch("com.example.app", True)
+    with pytest.raises(android_control.ControlDenied, match="interactive local Termux TTY"):
+        controller.open_url("https://example.com/", True)
+    assert transport.submitted == []
+    assert runtime.store.rows(
+        "SELECT payload FROM packets WHERE kind='ActionIntent'", ()
+    ) == []
+
+    controller.broker.close()
+    runtime.store.close()
 
 
 def test_open_url_is_consent_gated_source_bound_and_not_persisted_in_termux(tmp_path, monkeypatch):
