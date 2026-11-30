@@ -12,6 +12,7 @@ from scripts import stage_integrated_candidate
 CODE = Path(__file__).resolve().parents[1]
 
 PROBE = r'''
+import hashlib
 import json
 import tempfile
 import time
