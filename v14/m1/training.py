@@ -6,9 +6,14 @@ split; test access remains owned by the preregistration gate in ArrayDataset.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Iterable
 
+import hashlib
+import json
 import math
+import os
+import tempfile
 import torch
 from torch import Tensor, nn
 import torch.nn.functional as F
@@ -108,6 +113,45 @@ class FitReport:
                 "validation_calls": validation_calls,
             },
         }
+
+
+def write_fit_manifest(report: FitReport, path: str | Path) -> str:
+    """Atomically persist a JSON fit report without overwriting an existing run.
+
+    The file contains aggregate telemetry only, never input windows or targets.
+    A same-directory hard link provides atomic no-clobber publication after the
+    temporary file has been flushed and fsynced. Returns the hash of exact bytes.
+    """
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = (
+        json.dumps(
+            report.to_manifest(), sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False, allow_nan=False,
+        ) + "\n"
+    ).encode("utf-8")
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
+    )
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.link(temporary_name, target)
+        os.unlink(temporary_name)
+        directory_fd = os.open(target.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+    except BaseException:
+        try:
+            os.unlink(temporary_name)
+        except FileNotFoundError:
+            pass
+        raise
+    return hashlib.sha256(payload).hexdigest()
 
 
 def _torch_bundle(batch: WindowBatch, device: torch.device) -> InputBundle:
