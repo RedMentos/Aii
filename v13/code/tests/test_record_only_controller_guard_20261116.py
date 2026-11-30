@@ -20,6 +20,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+CODE = Path.cwd()
+
 from v13.runtime import Runtime
 from v13.operator import Operator
 from v13 import actionlearn, attention, callosum, deliberation, fastforward, inputs, jefbridge, reflex, workspace_learn
