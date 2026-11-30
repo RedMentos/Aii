@@ -1,6 +1,7 @@
 """Small synthetic tests for the M1 training loops."""
 from __future__ import annotations
 
+import json
 import unittest
 from datetime import datetime, timedelta
 
@@ -28,6 +29,7 @@ class TrainingLoopTests(unittest.TestCase):
             input_length=5, horizon=2, max_candidate_input_length=5, primary_channel="a",
             seasonal_lags=(2, 4), train_fraction=0.70, validation_fraction=0.15,
         )
+        self.rows = rows
         self.dataset = ArrayDataset(rows, ("a", "b"), cfg)
         self.base_cfg = BaseConfig(channels=2, horizon=2, latent_dim=16, hidden_dim=32)
         self.fit_cfg = FitConfig(
@@ -43,6 +45,66 @@ class TrainingLoopTests(unittest.TestCase):
         self.assertGreater(report.optimizer_steps, 0)
         self.assertGreater(report.best_epoch, 0)
         self.assertFalse(torch.equal(before, after))
+
+    def test_jepa_manifest_counts_actual_batches_windows_and_encoder_calls(self):
+        rows = list(self.rows)
+        # A long missing interval forces ArrayDataset to skip candidate chunks and
+        # yield partial batches; accepted_windows // batch_size is not a valid proxy.
+        for index in range(160, 340):
+            rows[index] = MinuteRow(rows[index].timestamp, (None, None))
+        dataset = ArrayDataset(rows, ("a", "b"), self.dataset.config)
+        config = BaseConfig(
+            channels=2, horizon=2, latent_dim=16, hidden_dim=32,
+            predictor_steps=3, predictor_kind="shared",
+        )
+        fit_config = FitConfig(
+            epochs=2, batch_size=64, learning_rate=1e-3,
+            patience=2, collapse_weight=0.01,
+        )
+        expected_train_sizes = [
+            int(batch.target.shape[0])
+            for batch in dataset.iter_batches("train", batch_size=fit_config.batch_size)
+        ]
+        expected_validation_sizes = [
+            int(batch.target.shape[0])
+            for batch in dataset.iter_batches("validation", batch_size=fit_config.batch_size)
+        ]
+        self.assertTrue(expected_train_sizes)
+        self.assertTrue(expected_validation_sizes)
+        self.assertLess(sum(expected_train_sizes), dataset.split_stats("train").candidate_windows)
+
+        model = M1JEPA(config)
+        report = fit_jepa(model, dataset, fit_config)
+        self.assertEqual(len(report.epoch_telemetry), report.epochs_run)
+        for epoch in report.epoch_telemetry:
+            self.assertEqual(epoch.training_batches, len(expected_train_sizes))
+            self.assertEqual(epoch.training_windows, sum(expected_train_sizes))
+            self.assertEqual(epoch.training_min_batch_windows, min(expected_train_sizes))
+            self.assertEqual(epoch.training_max_batch_windows, max(expected_train_sizes))
+            self.assertEqual(epoch.validation_batches, len(expected_validation_sizes))
+            self.assertEqual(epoch.validation_windows, sum(expected_validation_sizes))
+            self.assertEqual(epoch.validation_min_batch_windows, min(expected_validation_sizes))
+            self.assertEqual(epoch.validation_max_batch_windows, max(expected_validation_sizes))
+            self.assertEqual(epoch.optimizer_steps, epoch.training_batches)
+            self.assertEqual(epoch.training_calls.context_encoder_calls, epoch.training_batches)
+            self.assertEqual(epoch.training_calls.target_encoder_calls, epoch.training_batches)
+            self.assertEqual(epoch.training_calls.predictor_f_calls, epoch.training_batches * 3)
+            self.assertEqual(epoch.validation_calls.context_encoder_calls, epoch.validation_batches)
+            self.assertEqual(epoch.validation_calls.target_encoder_calls, epoch.validation_batches)
+            self.assertEqual(epoch.validation_calls.predictor_f_calls, epoch.validation_batches * 3)
+
+        manifest = report.to_manifest()
+        self.assertEqual(manifest["schema"], "v14.m1.fit_report.v1")
+        self.assertEqual(
+            manifest["totals"]["training_windows"],
+            sum(expected_train_sizes) * report.epochs_run,
+        )
+        self.assertEqual(
+            manifest["totals"]["training_calls"]["predictor_f_calls"],
+            len(expected_train_sizes) * report.epochs_run * 3,
+        )
+        json.dumps(manifest, sort_keys=True)
+        self.assertFalse(any("_encode_context_calls" in key for key in model.state_dict()))
 
     def test_vicreg_control_trains_from_two_augmented_views(self):
         model = VICRegControl(self.base_cfg)
