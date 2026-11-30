@@ -137,7 +137,7 @@ def write_fit_manifest(
         json.dumps(
             document, sort_keys=True, separators=(",", ":"),
             ensure_ascii=False, allow_nan=False,
-        ) + "\\n"
+        ) + "\n"
     ).encode("utf-8")
     descriptor, temporary_name = tempfile.mkstemp(
         prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
