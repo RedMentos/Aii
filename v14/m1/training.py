@@ -115,20 +115,29 @@ class FitReport:
         }
 
 
-def write_fit_manifest(report: FitReport, path: str | Path) -> str:
-    """Atomically persist a JSON fit report without overwriting an existing run.
+def write_fit_manifest(
+    report: FitReport,
+    path: str | Path,
+    *,
+    metadata: dict[str, object] | None = None,
+) -> str:
+    """Atomically persist aggregate fit telemetry without overwriting a prior run.
 
-    The file contains aggregate telemetry only, never input windows or targets.
-    A same-directory hard link provides atomic no-clobber publication after the
-    temporary file has been flushed and fsynced. Returns the hash of exact bytes.
+    The optional metadata must contain provenance/configuration only. Raw windows,
+    targets, optimizer state and model weights are deliberately not serialized.
+    A same-directory hard link publishes the flushed file with no-clobber semantics.
+    The returned digest is SHA-256 of the exact bytes persisted, including newline.
     """
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
+    document = report.to_manifest()
+    if metadata is not None:
+        document["run_context"] = metadata
     payload = (
         json.dumps(
-            report.to_manifest(), sort_keys=True, separators=(",", ":"),
+            document, sort_keys=True, separators=(",", ":"),
             ensure_ascii=False, allow_nan=False,
-        ) + "\n"
+        ) + "\\n"
     ).encode("utf-8")
     descriptor, temporary_name = tempfile.mkstemp(
         prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
@@ -327,8 +336,11 @@ def fit_jepa(
     config: FitConfig = FitConfig(),
     *,
     device: str | torch.device = "cpu",
+    manifest_path: str | Path | None = None,
 ) -> FitReport:
-    """Train context encoder + predictor; update target encoder by EMA each step."""
+    """Train JEPA and optionally persist aggregate telemetry after successful fit."""
+    if manifest_path is not None and os.path.lexists(os.fspath(manifest_path)):
+        raise FileExistsError(f"fit manifest already exists: {manifest_path}")
     target_device = torch.device(device)
     model.to(target_device)
     parameters = [p for p in model.parameters() if p.requires_grad]
@@ -423,7 +435,7 @@ def fit_jepa(
     if best_state is None:
         raise RuntimeError("JEPA training did not produce a finite validation checkpoint")
     model.load_state_dict(best_state)
-    return FitReport(
+    report = FitReport(
         best_epoch=best_epoch,
         epochs_run=epochs_run,
         best_validation_score=best_validation,
@@ -432,6 +444,23 @@ def fit_jepa(
         optimizer_steps=optimizer_steps,
         epoch_telemetry=tuple(epoch_telemetry),
     )
+    if manifest_path is not None:
+        run_context = {
+            "dataset": {
+                "dataset_sha256": dataset.dataset_sha256,
+                "config_sha256": dataset.config_sha256,
+                "split_sha256": dataset.split_sha256,
+                "channels": list(dataset.channels),
+                "data_config": asdict(dataset.config),
+            },
+            "model_config": asdict(model.config),
+            "fit_config": asdict(config),
+            "torch_initial_seed": int(torch.initial_seed()),
+            "device": str(target_device),
+            "artifact_scope": "aggregate_telemetry_and_provenance_only_no_weights_or_raw_windows",
+        }
+        write_fit_manifest(report, manifest_path, metadata=run_context)
+    return report
 
 
 def _augment_bundle(

@@ -1,9 +1,12 @@
 """Small synthetic tests for the M1 training loops."""
 from __future__ import annotations
 
+import hashlib
 import json
+import tempfile
 import unittest
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -11,7 +14,10 @@ import torch
 from v14.m1.array_data import ArrayDataset
 from v14.m1.base import BaseConfig, DirectMAE, FrozenRepresentationProbe, M1JEPA, VICRegControl
 from v14.m1.data import DataConfig, MinuteRow
-from v14.m1.training import FitConfig, fit_direct_mae, fit_frozen_probe, fit_jepa, fit_vicreg_control
+from v14.m1.training import (
+    FitConfig, fit_direct_mae, fit_frozen_probe, fit_jepa, fit_vicreg_control,
+    write_fit_manifest,
+)
 
 
 class TrainingLoopTests(unittest.TestCase):
@@ -105,6 +111,68 @@ class TrainingLoopTests(unittest.TestCase):
         )
         json.dumps(manifest, sort_keys=True)
         self.assertFalse(any("_encode_context_calls" in key for key in model.state_dict()))
+
+    def test_jepa_fit_manifest_persists_provenance_and_exact_batch_telemetry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fit.json"
+            model = M1JEPA(self.base_cfg)
+            report = fit_jepa(model, self.dataset, self.fit_cfg, manifest_path=path)
+            raw = path.read_bytes()
+            manifest = json.loads(raw.decode("utf-8"))
+
+            self.assertEqual(manifest["schema"], "v14.m1.fit_report.v1")
+            self.assertEqual(
+                manifest["run_context"]["dataset"]["dataset_sha256"],
+                self.dataset.dataset_sha256,
+            )
+            self.assertEqual(
+                manifest["run_context"]["dataset"]["config_sha256"],
+                self.dataset.config_sha256,
+            )
+            self.assertEqual(
+                manifest["run_context"]["dataset"]["split_sha256"],
+                self.dataset.split_sha256,
+            )
+            self.assertEqual(manifest["run_context"]["model_config"], self.base_cfg.__dict__)
+            self.assertEqual(manifest["run_context"]["fit_config"], self.fit_cfg.__dict__)
+            self.assertEqual(manifest["totals"]["optimizer_steps"], report.optimizer_steps)
+            self.assertEqual(
+                manifest["totals"]["training_windows"],
+                sum(
+                    int(batch.target.shape[0])
+                    for batch in self.dataset.iter_batches(
+                        "train", batch_size=self.fit_cfg.batch_size
+                    )
+                ) * report.epochs_run,
+            )
+            self.assertEqual(
+                manifest["run_context"]["artifact_scope"],
+                "aggregate_telemetry_and_provenance_only_no_weights_or_raw_windows",
+            )
+            self.assertNotIn("rows", manifest)
+            self.assertNotIn("state_dict", manifest)
+            self.assertFalse(list(Path(directory).glob(".*.tmp")))
+
+            copy_path = Path(directory) / "copy.json"
+            digest = write_fit_manifest(report, copy_path, metadata=manifest["run_context"])
+            self.assertEqual(digest, hashlib.sha256(copy_path.read_bytes()).hexdigest())
+            original = copy_path.read_bytes()
+            with self.assertRaises(FileExistsError):
+                write_fit_manifest(report, copy_path, metadata=manifest["run_context"])
+            self.assertEqual(copy_path.read_bytes(), original)
+            self.assertFalse(list(Path(directory).glob(".*.tmp")))
+
+    def test_jepa_manifest_existing_path_fails_before_training(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "existing.json"
+            path.write_text("preserve-me", encoding="utf-8")
+            model = M1JEPA(self.base_cfg)
+            before = [parameter.detach().clone() for parameter in model.parameters()]
+            with self.assertRaises(FileExistsError):
+                fit_jepa(model, self.dataset, self.fit_cfg, manifest_path=path)
+            self.assertEqual(path.read_text(encoding="utf-8"), "preserve-me")
+            for old, current in zip(before, model.parameters(), strict=True):
+                torch.testing.assert_close(old, current)
 
     def test_vicreg_control_trains_from_two_augmented_views(self):
         model = VICRegControl(self.base_cfg)
