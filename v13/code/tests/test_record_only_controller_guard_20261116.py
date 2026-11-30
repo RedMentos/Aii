@@ -14,6 +14,7 @@ CODE = Path(__file__).resolve().parents[1]
 PROBE = r'''
 import hashlib
 import json
+import os
 import tempfile
 import time
 import unittest
@@ -21,7 +22,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-CODE = Path.cwd()
+SOURCE = Path(os.environ["V13_SOURCE_DIR"])
 
 from v13.runtime import Runtime
 from v13.operator import Operator
@@ -171,7 +172,7 @@ class ControllerGuard(unittest.TestCase):
 class ControllerGuardJefBridgePinTests(unittest.TestCase):
     def test_android_action_receipt_jefbridge_revision_is_allowlisted(self):
         from scripts import record_only_controller_guard_20261116 as guard
-        raw = (CODE / "v13" / "jefbridge.py").read_bytes()
+        raw = (SOURCE / "v13" / "jefbridge.py").read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
         self.assertEqual(
             digest,
@@ -181,7 +182,7 @@ class ControllerGuardJefBridgePinTests(unittest.TestCase):
 
     def test_jefbridge_allowlist_rejects_one_byte_change(self):
         from scripts import record_only_controller_guard_20261116 as guard
-        raw = (CODE / "v13" / "jefbridge.py").read_bytes()
+        raw = (SOURCE / "v13" / "jefbridge.py").read_bytes()
         changed_digest = hashlib.sha256(raw + b"\x00").hexdigest()
         self.assertNotIn(changed_digest, guard.PINS["v13/jefbridge.py"])
 
@@ -202,7 +203,8 @@ class StageControllerChecks(unittest.TestCase):
         cls.temp.cleanup()
 
     def run_stage(self, *args):
-        env = dict(os.environ, PYTHONPATH=str(self.stage), PYTHONDONTWRITEBYTECODE='1')
+        env = dict(os.environ, PYTHONPATH=str(self.stage), PYTHONDONTWRITEBYTECODE='1',
+                   V13_SOURCE_DIR=str(CODE))
         result = subprocess.run([sys.executable, *args], cwd=self.stage, env=env,
                                 capture_output=True, text=True, timeout=120)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
