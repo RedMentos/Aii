@@ -180,14 +180,11 @@ def _fit_supervised(
     optimizer_steps = 0
     final_loss = float("nan")
     epochs_run = 0
-    epoch_telemetry: list[FitEpochTelemetry] = []
 
     for epoch in range(1, config.epochs + 1):
         model.train()
-        model.reset_execution_counters()
         loss_sum = 0.0
         batches = 0
-        training_batch_sizes: list[int] = []
         for batch in dataset.iter_batches("train", batch_size=config.batch_size):
             bundle = _torch_bundle(batch, target_device)
             target = _torch_target(batch, target_device)
@@ -204,7 +201,6 @@ def _fit_supervised(
             optimizer_steps += 1
             loss_sum += float(loss.detach().item())
             batches += 1
-            training_batch_sizes.append(int(batch.target.shape[0]))
         if not batches:
             raise ValueError("no valid training windows")
         final_loss = loss_sum / batches
@@ -302,11 +298,14 @@ def fit_jepa(
     optimizer_steps = 0
     final_loss = float("nan")
     epochs_run = 0
+    epoch_telemetry: list[FitEpochTelemetry] = []
 
     for epoch in range(1, config.epochs + 1):
         model.train()
+        model.reset_execution_counters()
         loss_sum = 0.0
         batches = 0
+        training_batch_sizes: list[int] = []
         for batch in dataset.iter_batches("train", batch_size=config.batch_size):
             bundle = _torch_bundle(batch, target_device)
             future = _torch_target(batch, target_device)
@@ -324,6 +323,7 @@ def fit_jepa(
             optimizer_steps += 1
             loss_sum += float(loss.detach().item())
             batches += 1
+            training_batch_sizes.append(int(batch.target.shape[0]))
         if not batches:
             raise ValueError("no valid training windows")
         final_loss = loss_sum / batches
