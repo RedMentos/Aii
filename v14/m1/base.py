@@ -72,6 +72,19 @@ class SharedTokenEncoder(nn.Module):
         self.type_embedding = nn.Embedding(4, latent_dim)
         self.pool_score = nn.Linear(latent_dim, 1, bias=False)
         self.output_norm = nn.LayerNorm(latent_dim)
+        # Runtime-only counters; deliberately excluded from state_dict/checkpoints.
+        self._encode_context_calls = 0
+        self._encode_target_calls = 0
+
+    def reset_call_counts(self) -> None:
+        self._encode_context_calls = 0
+        self._encode_target_calls = 0
+
+    def call_counts(self) -> dict[str, int]:
+        return {
+            "context_encoder_calls": self._encode_context_calls,
+            "target_encoder_calls": self._encode_target_calls,
+        }
 
     def _pool(self, values: Tensor, type_id: int) -> Tensor:
         if values.ndim != 3:
@@ -86,6 +99,7 @@ class SharedTokenEncoder(nn.Module):
         return torch.sum(tokens * weights.unsqueeze(-1), dim=1)
 
     def encode_context(self, bundle: InputBundle) -> Tensor:
+        self._encode_context_calls += 1
         device = self.channel_projection.weight.device
         dtype = self.channel_projection.weight.dtype
         x = torch.as_tensor(bundle.x, device=device, dtype=dtype)
@@ -114,6 +128,7 @@ class SharedTokenEncoder(nn.Module):
         return self.output_norm(combined)
 
     def encode_target(self, target: Tensor) -> Tensor:
+        self._encode_target_calls += 1
         target = torch.as_tensor(
             target, device=self.channel_projection.weight.device,
             dtype=self.channel_projection.weight.dtype,
@@ -180,12 +195,23 @@ class PredictorF(nn.Module):
             nn.GELU(),
             nn.Linear(hidden_dim, latent_dim),
         )
+        # Runtime-only counter for actual F-block invocations, not configured depth.
+        self._forward_calls = 0
+
+    @property
+    def forward_calls(self) -> int:
+        return self._forward_calls
+
+    def reset_forward_calls(self) -> None:
+        self._forward_calls = 0
 
     def forward(self, state: Tensor) -> Tensor:
+        self._forward_calls += 1
         return state + self.network(self.norm(state))
 
     def forward_with_trace(self, state: Tensor) -> tuple[Tensor, PredictorStepTrace]:
         """Run the exact F path while exposing activations for this recurrence step."""
+        self._forward_calls += 1
         normalized = self.norm(state)
         pre_1 = self.network[0](normalized)
         act_1 = self.network[1](pre_1)
@@ -398,6 +424,26 @@ class M1JEPA(nn.Module):
         self.target_encoder = copy.deepcopy(self.context_encoder)
         self.target_encoder.requires_grad_(False)
         self.predictor = make_predictor(config)
+
+    def reset_execution_counters(self) -> None:
+        """Reset runtime-only counters without touching model or optimizer state."""
+        self.context_encoder.reset_call_counts()
+        self.target_encoder.reset_call_counts()
+        for module in self.predictor.modules():
+            if isinstance(module, PredictorF):
+                module.reset_forward_calls()
+
+    def execution_counters(self) -> dict[str, int]:
+        """Return actual encoder-method and recurrent-F invocations since reset."""
+        return {
+            "context_encoder_calls": self.context_encoder.call_counts()["context_encoder_calls"],
+            "target_encoder_calls": self.target_encoder.call_counts()["target_encoder_calls"],
+            "predictor_f_calls": sum(
+                module.forward_calls
+                for module in self.predictor.modules()
+                if isinstance(module, PredictorF)
+            ),
+        }
 
     def forward(self, bundle: InputBundle, future_target: Tensor) -> dict[str, Tensor]:
         context = self.context_encoder.encode_context(bundle)
