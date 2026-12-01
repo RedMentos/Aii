@@ -8,6 +8,7 @@
 - QA branch `qa/v14-controller-guard-jefbridge-pin-20261128-run1`, exact code/test head `1e56ece03daf573bebb8160eec9e827182f0bf97`; fast-forwarded from `9a9961c6b4a5ba92acbf3c0149c16bc012434066` without force-push.
 - TTY guard code commit `087bf94b04b5e660ee848dd09d0d86ddfc6a01c4`. The controller requires both stdin and stdout to be interactive TTY descriptors before companion-key trust or action submission. Negative regression proves non-TTY trust/action calls produce no trust record, ActionIntent packet or transport request. Android's separate visible per-action consent and OS permission checks remain mandatory.
 - The RECORD_ONLY guard admits only the exact reviewed JEFBridge SHA-256 `441ede97018c4490fceb15553230f949006424f6717b4fa4cf597f963575d812`; exact-source and one-byte-tamper tests remain. Recovery → Stage → RuntimeDeploy pins were rebuilt bottom-up.
+- **TTY security scope:** `isatty(0/1)` blocks non-interactive/background callers, but SSH with an allocated PTY can also pass. It is not proof of physical/local origin or a defense against same-UID/remote-PTY execution. The native companion's visible per-action approval and Android OS permissions remain mandatory; strict local-only provenance would need an authenticated companion/UI-origin challenge.
 
 ## Exact-head hosted CI
 
@@ -27,7 +28,8 @@ All 10 associated workflows pass on `1e56ece03daf573bebb8160eec9e827182f0bf97`:
 
 - Full local Aii checkout/pytest: NOT_RUN; no mounted checkout is available in this environment.
 - Latest available private V13OBS #115 is a historical 2026-11-24 snapshot, not a current live receipt: it records STOPPED_BY_USER, autostart false, zero managed native processes and no valid B1/B2 offers; its updater metadata refers to the old `8d93236` snapshot only.
-- Previously issued owner-read requests #1046–#1048 and #1036–#1038 still have no authenticated `device_status` response. No new request was created. Current device state and installed SHA remain UNKNOWN: `NO_LIVE_RECEIPT`.
+- Latest private owner-read request batches #1049–#1060 (newest expiry `2026-11-30T09:02:32Z`) and earlier #1046–#1048/#1036–#1038 have no comments or authenticated `device_status` response; all are expired. No new request was created. Current device state and installed SHA remain UNKNOWN: `NO_LIVE_RECEIPT`.
+- The separate malformed projector NPY-header/frame-ingress gate is not covered by this PR's 154/154 MediaProjection normal-consumer suite. Perception/Core must include the reviewed pre-allocation validator/test pair on the selected convergence ancestry and pass its own Python 3.13/3.14 frame-ingress workflow.
 - Redmi/Termux: `REDMI_UNVERIFIED`; release: `NOT_RELEASED`. CI, Git migration simulation and Android Gradle unit tests are not physical Redmi proof. No 20-turn normal-chat acceptance, answer correctness, native B1/B2 offer delivery, on-device TTFT/PSS or actual Android action is claimed.
 
 ## Next executable step
