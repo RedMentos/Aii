@@ -73,3 +73,54 @@ The user-referenced 23-November V14 overall-concept file was not found in the ac
 5. Do not optimize halting yet. Record accuracy, state drift/stability, trajectory diversity and runtime cost at every tested depth first.
 
 No M1 model family, dataset, predictive objective, platform, modality set, learning rule or production runtime is selected by this entry. No deployment, external download, model swap, permission change or device action occurred.
+
+
+---
+
+## Source-gap correction — 2026-12-01
+
+- Prior-chat context identifies the 23-November PDF title as `V14_Gesamtkonzept_Arbeitsstand_2026-11-23.pdf`. The earlier assistant explicitly described it as a consolidated reconstruction, **not a verbatim user transcript**.
+- The exact PDF was not found by Library title/content search or in the checked GitHub branches. A date-filtered recursive Library PDF listing returned no item but warned that folder traversal was incomplete; therefore this is **not proof that no copy exists anywhere**.
+- Retrieval of the 23-November project conversation recovered only partial user constraints: one shared knowledge system rather than separate human/world models; brain-inspired distributed/recurrent organization; active learning/plasticity; no biological survival drive; external permission and stop authority. It did not recover the complete verbatim conversation.
+- I did not use the assistant-generated PDF reconstruction or the 19-November V14 master as an architecture authority. This run relies on the current M1 contract and the explicit 23–28 November user directions present in the current task. The source gap remains open.
+
+## R-006 — Operation representation and finite-horizon limits in recurrent state tracking
+
+- **Source:** Yoonsung Jung, Sunghun Jung, Louise Nayeong Koh, Yongjun Choi, *What Makes Recurrence Generalize Across Lengths?*, arXiv:2611.29171v1, submitted 2026-11-22; accepted at the NeurIPS 2026 Workshop on AXIOM. [Primary paper](https://arxiv.org/abs/2611.29171) · [full text](https://arxiv.org/html/2611.29171v1).
+- **Full-text review:** five-entity pairwise-swap state tracking; train on 2–10 swaps; evaluate 11–19, 20–40 and 40–80. Atomic operation tokens without absolute positional encoding materially outperformed template serialization/absolute positional encoding. Atomic+NoPE shallow recurrence reached 90.6% exact match at 11–19 but only 4.6% at 20–40 and near chance at 40–80. A wider/deeper recurrent operator reached 35.1% at 20–40; a larger fixed-depth comparison reached 0%.
+- **Limits:** synthetic state-tracking only; three seeds; 100k optimizer steps; final-state-only supervision; reported experiments used RTX 3090; recurrence extends but does not remove the extrapolation horizon. This does not demonstrate integrated cognition or persistent memory.
+- **Reuse/license:** arXiv page shows the standard perpetual non-exclusive distribution license; no project code repository was identified in the paper text. No code or model assets were reused.
+
+## R-007 — Recurrent update-scale control is a later, not initial, optimization
+
+- **Source:** Boyuan Wang, Chengyao Yu, Jiaxi Ren, Hongxin Wei, Bingyi Jing, Yuxin Tao, *Scheduling Recursive Reasoning in Looped Transformers*, arXiv:2609.36653, submitted 2026-09-29. [Primary paper](https://arxiv.org/abs/2609.36653).
+- **Full-text review:** TAPS estimates persistent progress and centered fluctuation from recurrent update trajectories using EMA statistics, then adapts the recurrent update scale. The paper reports gains on Sudoku/Maze and up to 1.56× wall-clock speedup at matched baseline accuracy in its tested settings.
+- **Limits:** the theoretical direction guarantee depends on conditional comparability and drift assumptions; results are task/model-specific. Update-scale adaptation is distinct from halting, but it still changes the trajectory. No M1 implementation or code reuse was made.
+- **M1 implication:** keep it as a later comparison after a useful baseline trajectory exists. No adaptive scale, halting or early-exit mechanism was added in this run.
+
+## Executable probe: event-driven context retention inside one recurrent state
+
+**Status:** [RESEARCH] / [ENTWURF]. This is a narrow synthetic mechanism test, not a selected M1 architecture.
+
+**Question:** can one shared recurrent update retain an active context internally when context is supplied only at change events, rather than being re-supplied at every step?
+
+**Implementation:** `context_switch_recurrence.py` contains one GRUCell reused at every step. A single hidden state carries both ring position and active direction. In event mode, token 0 means KEEP and tokens 1/2 set the direction; the direction is supplied only when it changes. There is no positional encoding, loop cap, halting policy or early-exit loss. Direct mode is an information-rich control that receives the current direction every step.
+
+**Training and evidence:** LOCAL_LINUX synthetic scratch workspace; CPython 3.13.5, PyTorch 2.10.0+cpu, CPU, one thread.
+
+- Event mode: seeds 3/7/11; 600 AdamW steps; batch 128; hidden width 64; 13 ring positions; training depth 16; switch probability 0.15; cross-entropy at every recurrent step.
+- All three event-mode seeds achieved 100% sequence-step accuracy at lengths 16, 32, 64 and 128 under switch probability 0.15.
+- At switch probability 0.60 and length 128, event-mode accuracy was 99.46%, 93.62% and 94.68% across the three seeds (mean 95.92%).
+- No-update accuracy averaged about 8.0% (13-way chance is 7.69%). Mean parameter-delta L2 was about 30.27; nonzero pre-clip gradient norms were recorded.
+- Shuffling context-event order reduced accuracy to about 8.16%; dropping all later change events reduced it to about 15.98%.
+- Direct mode (two seeds) reached 100% at length 128 / switch 0.15 and about 98.0% at switch 0.60, but it receives current context at every step and is not an information-matched comparison.
+- Final-only supervision (one seed, 2,000 steps) reached 100% final-step accuracy at training length 16 but 0% at lengths 32 and 64, and 0.39% at length 128. This is one task/model/seed result; it does not establish that final-only training generally fails.
+- The test suite includes long trace execution (257 steps), state/context differentiation, parameter-change and gradient evidence, context-order/drop-event negative controls, and exact checkpoint save/reload equality.
+
+**Tests:** `python -m py_compile m1/research/context_switch_recurrence.py` — PASS; `pytest -q m1/research/test_context_switch_recurrence.py` — 3/3 PASS in 8.25 s. Tests were run on the exact authored source in a local Linux scratch workspace, not a full repository checkout. GitHub blob readback is a separate verification step.
+
+**Interpretation:** sparse context-change events can be retained and applied by one reused recurrent cell on this toy task, with useful rollout beyond the trained depth. Rapidly changing context and final-only supervision expose different failure modes. This supports further trajectory experiments; it does not prove natural context understanding, real-world perception, JEPA learning, continual multi-task retention, structural growth, rollback in a product runtime, or an M1 user capability.
+
+**Next falsifiable step:** move from the commutative ring task to a non-commutative state-tracking task (e.g. atomic pairwise operations) where context changes the operation semantics mid-trajectory. Compare event-only context retention with per-step context, dense versus final-only trajectory supervision, multiple seeds, and shuffled/wrong-context controls. Keep the complete trajectory observable; do not add halting or efficiency penalties yet.
+
+No model deployment, external download, product weight swap, permission change, Android action or user-data operation occurred.
