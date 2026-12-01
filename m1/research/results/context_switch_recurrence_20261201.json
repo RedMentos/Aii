@@ -115,7 +115,7 @@
       "training_seconds": 5.870913,
       "parameter_delta_l2": 26.034581763,
       "no_update_accuracy": 0.07470703125,
-      "mean_preclip_gradient_l2": 0.153533935546875,
+      "mean_preclip_gradient_l2": 0.09659757856291597,
       "accuracy": {
         "p15_L128": 1,
         "p60_L128": 0.97454833984375
@@ -127,7 +127,7 @@
       "training_seconds": 6.193645,
       "parameter_delta_l2": 26.630704401,
       "no_update_accuracy": 0.080322265625,
-      "mean_preclip_gradient_l2": 0.148193359375,
+      "mean_preclip_gradient_l2": 0.09388986478997395,
       "accuracy": {
         "p15_L128": 1,
         "p60_L128": 0.985595703125
