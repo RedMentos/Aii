@@ -1,3 +1,41 @@
+# CURRENT NEXT ACTION — QA & Android Run 4 (2026-12-01)
+
+**User action: none.** No Termux command, UPDATE_REQUEST, CHAT_SEND, restart, LOG_PAGE, shell, model/weight/permission change or device mutation is requested or was performed.
+
+## Verified QA checkpoint
+
+- QA PR [#2581](https://github.com/RedMentos/Aii/pull/2581), stacked on Core [#2576](https://github.com/RedMentos/Aii/pull/2576).
+- QA branch `qa/v14-controller-guard-jefbridge-pin-20261128-run1`, exact code/test head `1e56ece03daf573bebb8160eec9e827182f0bf97`; fast-forwarded from `9a9961c6b4a5ba92acbf3c0149c16bc012434066` without force-push.
+- TTY guard code commit `087bf94b04b5e660ee848dd09d0d86ddfc6a01c4`. The controller requires both stdin and stdout to be interactive TTY descriptors before companion-key trust or action submission. Negative regression proves non-TTY trust/action calls produce no trust record, ActionIntent packet or transport request. Android's separate visible per-action consent and OS permission checks remain mandatory.
+- The RECORD_ONLY guard admits only the exact reviewed JEFBridge SHA-256 `441ede97018c4490fceb15553230f949006424f6717b4fa4cf597f963575d812`; exact-source and one-byte-tamper tests remain. Recovery → Stage → RuntimeDeploy pins were rebuilt bottom-up.
+
+## Exact-head hosted CI
+
+All 10 associated workflows pass on `1e56ece03daf573bebb8160eec9e827182f0bf97`:
+- RuntimeDeploy offline integrity: [46600689000](https://github.com/RedMentos/Aii/actions/runs/46600689000), Python 3.11/3.14.
+- Staged Runtime + integrated regression: [46600688910](https://github.com/RedMentos/Aii/actions/runs/46600688910); staged 268 passed / 10 skipped / 48 subtests; integrated 424 passed / 3 skipped / 58 subtests.
+- MediaProjection normal Runtime/C3 consumer: [46600688972](https://github.com/RedMentos/Aii/actions/runs/46600688972); Gradle assemble/unit-test job passed, Python frame-provider suites 154/154 on 3.13 and 3.14, capture-session gate passed.
+- Companion outcome/normal-turn bridge: [46600688998](https://github.com/RedMentos/Aii/actions/runs/46600688998), 154/154 on each of Python 3.13 and 3.14.
+- Audio/observer composition: [46600688947](https://github.com/RedMentos/Aii/actions/runs/46600688947), Python 3.13/3.14.
+- Native C3 prompt binding: [46600689089](https://github.com/RedMentos/Aii/actions/runs/46600689089), Python 3.13/3.14.
+- Lab Age state/WebView truth: [46600688933](https://github.com/RedMentos/Aii/actions/runs/46600688933).
+- RECORD_ONLY controller guard: [46600688924](https://github.com/RedMentos/Aii/actions/runs/46600688924).
+- Two-checkout migration recovery: [46600688905](https://github.com/RedMentos/Aii/actions/runs/46600688905). The test uses actual local Git clones and staged source; transport/CI/stop are simulated. It deliberately exercises the legacy worker's recoverable PARTIAL state, then asserts that the consent-enabled post-reload worker reaches UPDATED while consent-OFF does not migrate and model/SQLite sentinel bytes remain unchanged. This is not a physical phone update.
+- Private owner-read + staged Python 3.14 source/SQLite selftest: [46600688944](https://github.com/RedMentos/Aii/actions/runs/46600688944).
+
+## Device / release boundary
+
+- Full local Aii checkout/pytest: NOT_RUN; no mounted checkout is available in this environment.
+- Latest available private V13OBS #115 is a historical 2026-11-24 snapshot, not a current live receipt: it records STOPPED_BY_USER, autostart false, zero managed native processes and no valid B1/B2 offers; its updater metadata refers to the old `8d93236` snapshot only.
+- Previously issued owner-read requests #1046–#1048 and #1036–#1038 still have no authenticated `device_status` response. No new request was created. Current device state and installed SHA remain UNKNOWN: `NO_LIVE_RECEIPT`.
+- Redmi/Termux: `REDMI_UNVERIFIED`; release: `NOT_RELEASED`. CI, Git migration simulation and Android Gradle unit tests are not physical Redmi proof. No 20-turn normal-chat acceptance, answer correctness, native B1/B2 offer delivery, on-device TTFT/PSS or actual Android action is claimed.
+
+## Next executable step
+
+Boss/Integrator should integrate the Core #2576 parent and QA #2581 child in order, then rerun the exact staged, integrated, migration, RuntimeDeploy, Android companion, MediaProjection and Python 3.14 checks on the resulting integration SHA. Keep #2581 DRAFT until that review. Once an authenticated device receipt and explicit test window are available, resume the 20-turn Redmi acceptance; do not issue another installer or relay request on the basis of stale metadata.
+
+---
+
 # CURRENT NEXT ACTION — QA & Android Run 2 (2026-11-28)
 
 **Nutzeraktion: keine Aktion nötig.** Kein Termux-Befehl, kein UPDATE_REQUEST, kein Chat-Senden, kein Modell-/Weight-Swap, keine Berechtigungsänderung und keine Geräteaktion. Die vorhandenen CI-Ergebnisse sind keine Redmi-Installation.
