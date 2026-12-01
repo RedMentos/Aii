@@ -1,0 +1,178 @@
+{
+  "schema": "m1.context-switch-recurrence-results/1",
+  "date": "2026-12-01",
+  "evidence_level": "LOCAL_LINUX_SYNTHETIC_RESEARCH_PROBE",
+  "environment": {
+    "python": "3.13.5",
+    "torch": "2.10.0+cpu",
+    "device": "CPU",
+    "threads": 1,
+    "platform": "Linux scratch workspace; repository checkout not mounted"
+  },
+  "task": {
+    "description": "Track a position on a 13-state ring while the active direction changes over time.",
+    "state": "one recurrent hidden state carries both position and active direction; no separate knowledge stores",
+    "event_mode": "one shared GRUCell receives KEEP or SET_FORWARD/SET_BACKWARD only when direction changes",
+    "direct_control": "same shared GRUCell receives current direction every step; information-rich control, not information-matched",
+    "no_positional_encoding": true,
+    "training_depth": 16,
+    "training_switch_probability": 0.15
+  },
+  "training": {
+    "event_dense": {
+      "seeds": [
+        3,
+        7,
+        11
+      ],
+      "steps": 600,
+      "batch_size": 128,
+      "hidden_dim": 64,
+      "n_positions": 13,
+      "optimizer": "AdamW",
+      "learning_rate": 0.003,
+      "supervision": "cross-entropy at every recurrent step"
+    },
+    "direct_dense": {
+      "seeds": [
+        3,
+        7
+      ],
+      "steps": 600,
+      "batch_size": 128,
+      "hidden_dim": 64,
+      "n_positions": 13,
+      "optimizer": "AdamW",
+      "learning_rate": 0.003,
+      "supervision": "cross-entropy at every recurrent step"
+    },
+    "event_final_only": {
+      "seeds": [
+        3
+      ],
+      "steps": 2000,
+      "batch_size": 128,
+      "hidden_dim": 64,
+      "n_positions": 13,
+      "optimizer": "AdamW",
+      "learning_rate": 0.003,
+      "supervision": "final position only"
+    }
+  },
+  "event_dense_per_seed": [
+    {
+      "seed": 3,
+      "training_seconds": 6.005565,
+      "parameter_delta_l2": 29.991275036,
+      "no_update_accuracy": 0.079833984375,
+      "mean_preclip_gradient_l2": 0.16625343048538563,
+      "accuracy": {
+        "p15_L16": 1,
+        "p15_L32": 1,
+        "p15_L64": 1,
+        "p15_L128": 1,
+        "p60_L128": 0.99462890625
+      },
+      "shuffled_context_order_accuracy": 0.08111572265625,
+      "dropped_change_events_accuracy": 0.16412353515625
+    },
+    {
+      "seed": 7,
+      "training_seconds": 5.821743,
+      "parameter_delta_l2": 30.846864176,
+      "no_update_accuracy": 0.076904296875,
+      "mean_preclip_gradient_l2": 0.20265222259358875,
+      "accuracy": {
+        "p15_L16": 1,
+        "p15_L32": 1,
+        "p15_L64": 1,
+        "p15_L128": 1,
+        "p60_L128": 0.936187744140625
+      },
+      "shuffled_context_order_accuracy": 0.0831298828125,
+      "dropped_change_events_accuracy": 0.16033935546875
+    },
+    {
+      "seed": 11,
+      "training_seconds": 5.808709,
+      "parameter_delta_l2": 29.957410126,
+      "no_update_accuracy": 0.08349609375,
+      "mean_preclip_gradient_l2": 0.14056759360115872,
+      "accuracy": {
+        "p15_L16": 1,
+        "p15_L32": 1,
+        "p15_L64": 1,
+        "p15_L128": 1,
+        "p60_L128": 0.946807861328125
+      },
+      "shuffled_context_order_accuracy": 0.080474853515625,
+      "dropped_change_events_accuracy": 0.154876708984375
+    }
+  ],
+  "direct_dense_per_seed": [
+    {
+      "seed": 3,
+      "training_seconds": 5.870913,
+      "parameter_delta_l2": 26.034581763,
+      "no_update_accuracy": 0.07470703125,
+      "mean_preclip_gradient_l2": 0.153533935546875,
+      "accuracy": {
+        "p15_L128": 1,
+        "p60_L128": 0.97454833984375
+      },
+      "shuffled_context_order_accuracy": 0.153533935546875
+    },
+    {
+      "seed": 7,
+      "training_seconds": 6.193645,
+      "parameter_delta_l2": 26.630704401,
+      "no_update_accuracy": 0.080322265625,
+      "mean_preclip_gradient_l2": 0.148193359375,
+      "accuracy": {
+        "p15_L128": 1,
+        "p60_L128": 0.985595703125
+      },
+      "shuffled_context_order_accuracy": 0.148193359375
+    }
+  ],
+  "final_only": {
+    "seed": 3,
+    "training_seconds": 18.757444,
+    "parameter_delta_l2": 34.772659201,
+    "no_update_accuracy": 0.079833984375,
+    "mean_preclip_gradient_l2": 0.6992756233172029,
+    "last_step_accuracy": {
+      "train_length_16": 1,
+      "length_32": 0,
+      "length_64": 0,
+      "length_128": 0.00390625
+    }
+  },
+  "aggregate": {
+    "event_p15_length128_mean": 1,
+    "event_p60_length128_mean": 0.9592081705729166,
+    "event_p60_length128_sample_sd": 0.0314,
+    "event_shuffle_mean": 0.081573486328125,
+    "event_drop_changes_mean": 0.15977986653645834,
+    "direct_p15_length128_mean": 1,
+    "direct_p60_length128_mean": 0.9800718188285829
+  },
+  "interpretation": [
+    "Event-only context retention reached 100% sequence-step accuracy through length 128 at switch probability 0.15 across three seeds, despite training depth 16.",
+    "At switch probability 0.60, event-only length-128 accuracy fell to a mean of about 95.9% and varied across seeds; rapidly changing context is a stressor.",
+    "Shuffling context events reduced event-only accuracy to about 1/13 chance; dropping later change events also caused a large loss.",
+    "The direct control re-supplied current context every step and is not an information-matched comparison.",
+    "Final-only supervision learned the trained-depth final output but failed to extrapolate the final output to lengths 32 and 64 in this one-seed run; this is not a general conclusion about final-only training.",
+    "Dense supervision produced a useful synthetic transition trajectory; this is not general cognition, naturalistic perception, continual learning, or an M1 architecture decision."
+  ],
+  "limitations": [
+    "synthetic one-dimensional ring task with two discrete directions",
+    "context changes are explicit symbolic events, not inferred from audio, vision or user context",
+    "dense supervision provides intermediate labels",
+    "three event-mode seeds, two direct-control seeds and one final-only seed",
+    "no natural data, multimodal input, persistent multi-task retention, structural growth or rollback experiment",
+    "no Android/Termux/Redmi test and no user-visible capability"
+  ],
+  "external_code_reused": false,
+  "device_or_product_state_changed": false
+}
