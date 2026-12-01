@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-01T07:59:34.526Z",
+  "updated_at": "2026-12-01T08:20:23.591Z",
   "source_of_truth": "Release-development branch gpt6/v13-private-remote-bridge-20261111. M1 DATA code snapshot a0088effa5e820b86e69751744d7f6dcda99a780. Direct-to-array UCI ingestion, bounded batches and audit-first test gating are present. Exact M1 CI remains queued; no local full suite, real UCI cohort, or Redmi proof.\nPerception Run 15: PR #2501 tokenwise activation-row integrity code/test SHA 6cc34b122caecfa340d36b08c9cc1e1bdbbbb2e2; exact focused CI 37/37 PASS on Python 3.13/3.14 and offline runtime-deployment integrity PASS on Python 3.11/3.14. Still synthetic vectors only; no native receiver, Redmi or release proof.\\nCore & Harness Run 2: PR #2520 DRAFT / NOT_RELEASED; C++ receiver compile fix and staged-test scope repair. Exact child CI pending; full local checkout unavailable due GitHub DNS; REDMI_UNVERIFIED.",
   "governed_by": "v14/V14_TEAM_OPERATING_SYSTEM.md",
   "state_notice": "Current evidence overlay supersedes earlier pre-merge status snapshots. Historical Canon inventory and negative results remain preserved; never promote synthetic/CI evidence to native Android proof.\n\nResearch/Perception Run 19 candidate #2506 is a draft child of #2503, not a release. Adapter CI 73/73 PASS on Python 3.13/3.14; staged/integrated regression PASS (integrated 424/3 skipped/58 subtests; staged runtime 255/10 skipped/47 subtests). Core #2505 native extractor CI includes Linux compile and Android arm64 cross-compile, but no real GGUF row read. Do not infer runtime wiring or Redmi behavior.\n\nResearch/Perception Run 21 (2026-11-25T19:24:24.199Z): PR #2508 is a draft continuation of #2507. Exact branch head c246a56a50f06ca6d8e1ee560e6caa6fcd426a99. New session-disjoint TOKENWISE adapter fit helper and negative controls are present. LOCAL_LINUX isolated stub-bound wrapper harness 3/3 PASS; full repository py_compile/pytest NOT_RUN. No exact PR CI run was visible at last poll; do not attribute parent #2507 CI to #2508. No GGUF, native receiver, Redmi, deployment or release proof.\n\nCore & Harness Run (2026-11-25): PR #2513 adds consent-gated HTTPS ACTION_VIEW; PR #2515 adds native teacher-forced target-token score production and an ephemeral task-score cohort. Both are DRAFT / NOT_RELEASED. LOCAL_LINUX only has isolated C++ logprob-math evidence; full checkout, exact GitHub CI and real GGUF target scores are not yet verified. No Redmi device proof, no model download/swap, no permission change, no B3 activation. Continue with the eight-condition matrix and real GGUF evaluation; never call token likelihood semantic correctness. Research & Perception Run 38: PR #2519 exact head 8b25f4e has native workflow SUCCESS; shared staged/integrated workflow 45738564326 was still IN_PROGRESS at last poll. Matrix is diagnostic-only, B3 OFF. Core #2522 still lacks a real producer call site and is not stacked on #2519. No Redmi receipt or deployment. Latest Perception readback: branch head before docs-only batch 95b8bc; native workflow 45739394614 SUCCESS; RuntimeDeploy 45739394621 SUCCESS; shared staged/integrated 45739394594 IN_PROGRESS at 02:03:41Z. R-159 audits pinned llama.cpp internal K/V access; no implementation. Private read issues #948-950 have no comments; REDMI_UNVERIFIED.\n\nResearch & Perception Run 40 (2026-11-26T05:25:03+01:00): draft #2524 head 8f7c73065e8f92e5988fe12fa88038dc41ece530 now has a read-only K/V state-effect consumer. Focused tests 26/26 PASS on Python 3.13/3.14; pinned Linux build/selftest PASS; Android arm64 cross-compile PASS only; RuntimeDeploy offline 3.11/3.14 PASS; privacy CLEAN. Shared stage/integrated remains blocked by Core-owned v13/native_latent_receiver.py source pin. Core #2523 head 241743cfe7728586c3d4e07c88bfc3da1387e04f has 7/7 CI success but is based on #2519; it must stack onto #2524. No GGUF, Redmi, release or deployment proof; B3 OFF; REDMI_UNVERIFIED.\n\nRun 40 clarification: Core #2523's exact source is a manual local-TTY one-shot diagnostic operator path, not a normal-turn hook. It calls the Perception builder/bridge only after local approval; ordinary chat/P0 remains unconnected and OPEN.\n\n\nCore & Harness 2026-11-28: PR #2576 is a draft repair stacked on #2573. Code SHA 0b2b769; exact-head CI queued. Previous-head CI evidence and QA-owned blockers are recorded in latest_core_checkpoint/current_evidence_overlay. This does not change release SHA or prove Redmi installation.",
@@ -83,9 +83,9 @@
       "scope": "Termux startup, updater, UI, installer, model/weights/data rollback",
       "acceptance": "Verified staged update with exact SHA, checksum, backup, restart, non destructive rollback, consent and native phone receipt",
       "proof_environment": "CI only; no current authenticated Android device receipt; installed SHA UNKNOWN",
-      "next_step": "Do not send another owner-read request, UPDATE_REQUEST or manual installer while the latest batches are expired and no device_status exists. Wait for a fresh authenticated private PIPELINE_STATUS/HEALTH receipt in a bounded authorized device window; only then verify installed SHA, updater desired state, process-death/reboot and runtime-only rollback. No user action is required now.",
+      "next_step": "Do not issue another installer, UPDATE_REQUEST or duplicate owner-read batch while #1061–#1063 are pending. Wait for their authenticated receipt or expiry; current installed SHA/runtime remain UNKNOWN. If a receipt arrives, verify exact installed SHA and updater state before any separately authorized stop/restart/rollback test. No user action is required.",
       "user_action_required": false,
-      "last_checkpoint": "2026-12-01T07:59:34.526Z",
+      "last_checkpoint": "2026-12-01T08:20:23.591Z",
       "latest_qa_candidate": {
         "pr": 2138,
         "head_sha": "8ca7a298dddebb29921f8e04d24d1f78d4cbd2e5",
@@ -103,7 +103,7 @@
           "redmi": "NO_LIVE_RECEIPT; issues #351–354 unanswered; installed SHA unknown"
         }
       },
-      "proof": "b20e9 exact push CI 37/37 SUCCESS. PIPELINE_STATUS #767 still reports 8bf44cb / CI_WAIT from before final CI green; no install receipt. #737 was already acknowledged QUEUED; no duplicate request.\n\nLatest private owner-read batches #1049–#1060 (newest expiry 2026-11-30T09:02:32Z) and earlier #1046–#1048/#1036–#1038 have zero comments/device_status and are expired. No new request was created. Latest available private V13OBS #115 is historical 2026-11-24 metadata: STOPPED_BY_USER, autostart false, zero managed native processes, no valid B1/B2 offers; updater metadata points only to old 8d93236. Current installed SHA/device state UNKNOWN; NO_LIVE_RECEIPT. No UPDATE_REQUEST, installer, CHAT_SEND, LOG_PAGE, shell, restart or device mutation."
+      "proof": "b20e9 exact push CI 37/37 SUCCESS. PIPELINE_STATUS #767 still reports 8bf44cb / CI_WAIT from before final CI green; no install receipt. #737 was already acknowledged QUEUED; no duplicate request.\n\nLatest private owner-read batches #1049–#1060 (newest expiry 2026-11-30T09:02:32Z) and earlier #1046–#1048/#1036–#1038 have zero comments/device_status and are expired. No new request was created. Latest available private V13OBS #115 is historical 2026-11-24 metadata: STOPPED_BY_USER, autostart false, zero managed native processes, no valid B1/B2 offers; updater metadata points only to old 8d93236. Current installed SHA/device state UNKNOWN; NO_LIVE_RECEIPT. No UPDATE_REQUEST, installer, CHAT_SEND, LOG_PAGE, shell, restart or device mutation.\n\n2026-12-01 QA & Android Run 5 (2026-12-01T08:20:23.591Z): PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97 and docs/board head ad0095aa48e1c38748b7b8342af286c7cffecb35 have 10/10 associated workflows SUCCESS on the exact docs head (runs 46602979695, 46602979870, 46602979725, 46602979642, 46602980414, 46602979694, 46602979634, 46602979751, 46602979644, 46602979744). Staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 and MediaProjection normal Runtime/C3 154/154 on Python 3.13/3.14, plus Android Gradle/unit, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 startup and two-checkout migration. PR #2587 was closed as a duplicate/superseded child; comment 7305077420 records why. This remains CI/synthetic evidence, not local full-repo or Redmi proof. The separate NPY frame-ingress gate is still not cleared: #2570's dedicated ingress workflow is green, but its normal consumer/staged path is blocked by Core lifecycle/admission imports and QA migration; #2576's older frame-ingress path still returns PROJECTOR_LOAD_FAILED for the two malformed-header cases. QA has not changed Perception-owned files. Private read-only requests #1061 HEALTH, #1062 PIPELINE_STATUS and #1063 DIAGNOSTICS are pending with no comments/device_status at last poll; they expire at 2026-12-01T08:14:54Z. Latest authenticated device evidence remains historical V13OBS #115 (2026-11-24 STOPPED_BY_USER); current installed SHA/runtime are UNKNOWN. REDMI_UNVERIFIED / NOT_RELEASED."
     },
     {
       "id": "V14-003",
@@ -338,10 +338,10 @@
       "scope": "Android 13 Termux/companion; API-first app control; separately consented Accessibility/MediaProjection UI path; microphone RAW EAR/acoustic features; speech output/vocoder separate from C3 planning; lifecycle, audit, cancel, revocation and rollback",
       "acceptance": "On real Redmi, prove one approved API action and one separately permissioned UI observation/action path; source-bound microphone/audio event reaches a real consumer; speech output is independently measured; audit/stop/revocation/restart are verified. Synthetic and native evidence remain separate.",
       "proof_environment": "CI only; Android companion Gradle/unit tests; no APK install or Redmi OS execution",
-      "next_step": "Core/Boss: integrate the consent-gated Android action/receipt parent with QA PR #2581 after review. Keep companion default-OFF. The QA child has green staged/integrated and Android consumer CI, but no APK install, native device permission, normal-turn model-issued action, microphone capture or Redmi proof. Preserve the interactive-PTY limitation and separate OS-consent boundary.",
+      "next_step": "Boss/Core: converge #2576 + #2581 with the #2570/#2563/#2565 frame-ingress path, then rerun exact staged/integrated/MediaProjection/companion gates. TTY is only an interactive-PTY guard; visible companion approval and OS permissions remain required. No APK install, physical action, microphone capture or Redmi proof exists.",
       "user_action_required": false,
-      "last_checkpoint": "2026-12-01T07:59:34.526Z",
-      "proof": "QA #2342 exact head ab99ad94: Android Gradle/Robolectric PASS run 45018041741; private bridge PASS run 45018031307; independent local JDK21 javac --release 17 smoke PASS (10 positive/negative assertions). GitHub self-approval was rejected because the linked account authored the PR; separate Boss/Core review remains required. No APK install, physical Android persistence or Redmi pairing test. Additional QA lifecycle finding: if `ConsentActivity.finishWithReceipt()` signing or `db.finish()` fails after a row is claimed, it still cancels the notification and finishes; the row can remain EXECUTING/DENYING with no receipt, `outcome()` stays NOT_READY and pending excludes it. Recorded on #2342; requires receipt-only reconciliation (never redispatch) and failure-injection tests before device acceptance.\nRun 54 (2026-11-27): Perception #2540 adds full RAW EAR cue validation before A5 packet persistence and A4↔A5 cue-consistency rejection before the synthetic B1/B2/C3 audio-context consumer. Focused CI: RAW EAR 155/155 and feature-set 15/15 on Python 3.13/3.14; no Android microphone provider, AudioRecord capture, speech decoder/vocoder, full duplex or Redmi test. Staged/integrated remains blocked by Core-owned pins/migration assertions. Voice I/O remains PARTIAL / ANDROID_UNVERIFIED.\n\n2026-12-01 QA & Android Run 4: PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97; all 10 exact-head workflows PASS (staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 on Python 3.13/3.14; MediaProjection normal Runtime/C3 consumer 154/154 on both interpreters plus Gradle assemble/unit tests; prompt binding, audio/observer, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 staged startup, two-checkout migration recovery). Docs-only head 0d9ac4560a38519efe43f637db79e721d5788a97 records proof boundaries; six path-filtered reruns queued at last poll. No local full checkout or physical device proof.\nTTY scope: os.isatty(0/1) blocks non-interactive/background callers but does not distinguish local Termux from SSH with a PTY. It is not local-origin attestation. The separate visible companion approval and Android OS permissions remain mandatory."
+      "last_checkpoint": "2026-12-01T08:20:23.591Z",
+      "proof": "QA #2342 exact head ab99ad94: Android Gradle/Robolectric PASS run 45018041741; private bridge PASS run 45018031307; independent local JDK21 javac --release 17 smoke PASS (10 positive/negative assertions). GitHub self-approval was rejected because the linked account authored the PR; separate Boss/Core review remains required. No APK install, physical Android persistence or Redmi pairing test. Additional QA lifecycle finding: if `ConsentActivity.finishWithReceipt()` signing or `db.finish()` fails after a row is claimed, it still cancels the notification and finishes; the row can remain EXECUTING/DENYING with no receipt, `outcome()` stays NOT_READY and pending excludes it. Recorded on #2342; requires receipt-only reconciliation (never redispatch) and failure-injection tests before device acceptance.\nRun 54 (2026-11-27): Perception #2540 adds full RAW EAR cue validation before A5 packet persistence and A4↔A5 cue-consistency rejection before the synthetic B1/B2/C3 audio-context consumer. Focused CI: RAW EAR 155/155 and feature-set 15/15 on Python 3.13/3.14; no Android microphone provider, AudioRecord capture, speech decoder/vocoder, full duplex or Redmi test. Staged/integrated remains blocked by Core-owned pins/migration assertions. Voice I/O remains PARTIAL / ANDROID_UNVERIFIED.\n\n2026-12-01 QA & Android Run 4: PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97; all 10 exact-head workflows PASS (staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 on Python 3.13/3.14; MediaProjection normal Runtime/C3 consumer 154/154 on both interpreters plus Gradle assemble/unit tests; prompt binding, audio/observer, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 staged startup, two-checkout migration recovery). Docs-only head 0d9ac4560a38519efe43f637db79e721d5788a97 records proof boundaries; six path-filtered reruns queued at last poll. No local full checkout or physical device proof.\nTTY scope: os.isatty(0/1) blocks non-interactive/background callers but does not distinguish local Termux from SSH with a PTY. It is not local-origin attestation. The separate visible companion approval and Android OS permissions remain mandatory.\n\n2026-12-01 QA & Android Run 5 (2026-12-01T08:20:23.591Z): PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97 and docs/board head ad0095aa48e1c38748b7b8342af286c7cffecb35 have 10/10 associated workflows SUCCESS on the exact docs head (runs 46602979695, 46602979870, 46602979725, 46602979642, 46602980414, 46602979694, 46602979634, 46602979751, 46602979644, 46602979744). Staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 and MediaProjection normal Runtime/C3 154/154 on Python 3.13/3.14, plus Android Gradle/unit, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 startup and two-checkout migration. PR #2587 was closed as a duplicate/superseded child; comment 7305077420 records why. This remains CI/synthetic evidence, not local full-repo or Redmi proof. The separate NPY frame-ingress gate is still not cleared: #2570's dedicated ingress workflow is green, but its normal consumer/staged path is blocked by Core lifecycle/admission imports and QA migration; #2576's older frame-ingress path still returns PROJECTOR_LOAD_FAILED for the two malformed-header cases. QA has not changed Perception-owned files. Private read-only requests #1061 HEALTH, #1062 PIPELINE_STATUS and #1063 DIAGNOSTICS are pending with no comments/device_status at last poll; they expire at 2026-12-01T08:14:54Z. Latest authenticated device evidence remains historical V13OBS #115 (2026-11-24 STOPPED_BY_USER); current installed SHA/runtime are UNKNOWN. REDMI_UNVERIFIED / NOT_RELEASED."
     },
     {
       "id": "V14-010",
@@ -460,10 +460,10 @@
       "owner": "Core & Harness + QA & Android",
       "priority": "P0",
       "status": "INTEGRATION_REVIEW",
-      "last_checkpoint": "2026-12-01T07:59:34.526Z",
+      "last_checkpoint": "2026-12-01T08:20:23.591Z",
       "proof_environment": "CI only; no Android APK/device proof; REDMI_UNVERIFIED",
-      "proof": "QA #2342 exact head ab99ad94: Android Gradle/Robolectric PASS run 45018041741; private bridge PASS run 45018031307; independent local JDK21 javac --release 17 smoke PASS (10 positive/negative assertions). GitHub self-approval was rejected because the linked account authored the PR; separate Boss/Core review remains required. No APK install, physical Android persistence or Redmi pairing test. Additional QA lifecycle finding: if `ConsentActivity.finishWithReceipt()` signing or `db.finish()` fails after a row is claimed, it still cancels the notification and finishes; the row can remain EXECUTING/DENYING with no receipt, `outcome()` stays NOT_READY and pending excludes it. Recorded on #2342; requires receipt-only reconciliation (never redispatch) and failure-injection tests before device acceptance. Core PR #2513 adds a visible-consent HTTPS ACTION_VIEW open_url capability to the companion; it is stacked on #2481, DRAFT/NOT_RELEASED, and REDMI_UNVERIFIED.\n2026-11-26: PR #2513 latest head 736233e5 fixes overescaped Python ECDSA DER test bytes and Java JSON escaping; operator global help was returned to its pinned base and a runtime :android help test now checks the controller help exposes open-url. Exact-head CI is still in progress; no release/APK/device proof.\n\n2026-12-01 QA & Android Run 4: PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97; all 10 exact-head workflows PASS (staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 on Python 3.13/3.14; MediaProjection normal Runtime/C3 consumer 154/154 on both interpreters plus Gradle assemble/unit tests; prompt binding, audio/observer, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 staged startup, two-checkout migration recovery). Docs-only head 0d9ac4560a38519efe43f637db79e721d5788a97 records proof boundaries; six path-filtered reruns queued at last poll. No local full checkout or physical device proof.\nThe QA-owned JEFBridge guard and migration recovery blockers pass on this child. The parent remains open and PR #2581 remains DRAFT. The companion's visible per-action consent and OS permissions are not replaced by the TTY check.",
-      "next_step": "Boss/Core: review and integrate Core #2576 plus QA #2581 in order, then rerun exact staged/integrated, migration, RuntimeDeploy, MediaProjection and companion gates on the resulting integration SHA. The interactive-PTY gate is not proof of local origin (SSH PTY can pass). Keep default-OFF until independent review and actual device proof. Separate NPY projector frame-ingress tests remain outside this QA child."
+      "proof": "QA #2342 exact head ab99ad94: Android Gradle/Robolectric PASS run 45018041741; private bridge PASS run 45018031307; independent local JDK21 javac --release 17 smoke PASS (10 positive/negative assertions). GitHub self-approval was rejected because the linked account authored the PR; separate Boss/Core review remains required. No APK install, physical Android persistence or Redmi pairing test. Additional QA lifecycle finding: if `ConsentActivity.finishWithReceipt()` signing or `db.finish()` fails after a row is claimed, it still cancels the notification and finishes; the row can remain EXECUTING/DENYING with no receipt, `outcome()` stays NOT_READY and pending excludes it. Recorded on #2342; requires receipt-only reconciliation (never redispatch) and failure-injection tests before device acceptance. Core PR #2513 adds a visible-consent HTTPS ACTION_VIEW open_url capability to the companion; it is stacked on #2481, DRAFT/NOT_RELEASED, and REDMI_UNVERIFIED.\n2026-11-26: PR #2513 latest head 736233e5 fixes overescaped Python ECDSA DER test bytes and Java JSON escaping; operator global help was returned to its pinned base and a runtime :android help test now checks the controller help exposes open-url. Exact-head CI is still in progress; no release/APK/device proof.\n\n2026-12-01 QA & Android Run 4: PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97; all 10 exact-head workflows PASS (staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 on Python 3.13/3.14; MediaProjection normal Runtime/C3 consumer 154/154 on both interpreters plus Gradle assemble/unit tests; prompt binding, audio/observer, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 staged startup, two-checkout migration recovery). Docs-only head 0d9ac4560a38519efe43f637db79e721d5788a97 records proof boundaries; six path-filtered reruns queued at last poll. No local full checkout or physical device proof.\nThe QA-owned JEFBridge guard and migration recovery blockers pass on this child. The parent remains open and PR #2581 remains DRAFT. The companion's visible per-action consent and OS permissions are not replaced by the TTY check.\n\n2026-12-01 QA & Android Run 5 (2026-12-01T08:20:23.591Z): PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97 and docs/board head ad0095aa48e1c38748b7b8342af286c7cffecb35 have 10/10 associated workflows SUCCESS on the exact docs head (runs 46602979695, 46602979870, 46602979725, 46602979642, 46602980414, 46602979694, 46602979634, 46602979751, 46602979644, 46602979744). Staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 and MediaProjection normal Runtime/C3 154/154 on Python 3.13/3.14, plus Android Gradle/unit, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 startup and two-checkout migration. PR #2587 was closed as a duplicate/superseded child; comment 7305077420 records why. This remains CI/synthetic evidence, not local full-repo or Redmi proof. The separate NPY frame-ingress gate is still not cleared: #2570's dedicated ingress workflow is green, but its normal consumer/staged path is blocked by Core lifecycle/admission imports and QA migration; #2576's older frame-ingress path still returns PROJECTOR_LOAD_FAILED for the two malformed-header cases. QA has not changed Perception-owned files. Private read-only requests #1061 HEALTH, #1062 PIPELINE_STATUS and #1063 DIAGNOSTICS are pending with no comments/device_status at last poll; they expire at 2026-12-01T08:14:54Z. Latest authenticated device evidence remains historical V13OBS #115 (2026-11-24 STOPPED_BY_USER); current installed SHA/runtime are UNKNOWN. REDMI_UNVERIFIED / NOT_RELEASED.",
+      "next_step": "Boss/Core: integrate #2576 and QA #2581 in order on the selected convergence ancestry, preserving visible per-action approval, OS permissions, receipt-only recovery and the TTY limitation. Keep companion default-OFF until independent review and real device proof."
     },
     {
       "id": "V14-018",
@@ -514,10 +514,10 @@
       "scope": "Runtime deploy activation journal, recovery, runtime-only rollback and managed V13 chat lifecycle",
       "acceptance": "Owner-only durable journal, hash-checked backups, fsync, crash recovery, explicit rollback, managed-chat stop/resume, process-death/reboot tests and authenticated Redmi receipt",
       "proof_environment": "CI + historical code-install metadata only; current install and rollback not device-verified",
-      "next_step": "Rollback acceptance remains OPEN. Do not infer current install from historical #115 or CI. Wait for a fresh authenticated installed-SHA receipt; then, with explicit bounded device-test authorization, validate managed-chat stop/resume, process death, reboot, activation-journal recovery and runtime-only rollback while preserving models, SQLite and chats.",
+      "next_step": "Rollback remains OPEN. Wait for fresh authenticated installed-SHA receipt; only with explicit bounded device-test authorization verify managed-chat stop/resume, process-death/reboot, activation-journal recovery and runtime-only rollback. Preserve models, SQLite and chats.",
       "user_action_required": false,
-      "last_checkpoint": "2026-12-01T07:59:34.526Z",
-      "proof": "b20e9 exact push CI 37/37. Latest phone receipt #767 still reports 8bf44cb / CI_WAIT; no install, process-death, reboot, marker recovery or runtime-only rollback receipt.\n\n2026-12-01: Latest private owner-read batches #1049–#1060 (newest expiry 2026-11-30T09:02:32Z) and earlier #1046–#1048/#1036–#1038 have zero comments/device_status and are expired. No new request was created. Latest available private V13OBS #115 is historical 2026-11-24 metadata: STOPPED_BY_USER, autostart false, zero managed native processes, no valid B1/B2 offers; updater metadata points only to old 8d93236. Current installed SHA/device state UNKNOWN; NO_LIVE_RECEIPT. No UPDATE_REQUEST, installer, CHAT_SEND, LOG_PAGE, shell, restart or device mutation."
+      "last_checkpoint": "2026-12-01T08:20:23.591Z",
+      "proof": "b20e9 exact push CI 37/37. Latest phone receipt #767 still reports 8bf44cb / CI_WAIT; no install, process-death, reboot, marker recovery or runtime-only rollback receipt.\n\n2026-12-01: Latest private owner-read batches #1049–#1060 (newest expiry 2026-11-30T09:02:32Z) and earlier #1046–#1048/#1036–#1038 have zero comments/device_status and are expired. No new request was created. Latest available private V13OBS #115 is historical 2026-11-24 metadata: STOPPED_BY_USER, autostart false, zero managed native processes, no valid B1/B2 offers; updater metadata points only to old 8d93236. Current installed SHA/device state UNKNOWN; NO_LIVE_RECEIPT. No UPDATE_REQUEST, installer, CHAT_SEND, LOG_PAGE, shell, restart or device mutation.\n\n2026-12-01 QA & Android Run 5 (2026-12-01T08:20:23.591Z): PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97 and docs/board head ad0095aa48e1c38748b7b8342af286c7cffecb35 have 10/10 associated workflows SUCCESS on the exact docs head (runs 46602979695, 46602979870, 46602979725, 46602979642, 46602980414, 46602979694, 46602979634, 46602979751, 46602979644, 46602979744). Staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 and MediaProjection normal Runtime/C3 154/154 on Python 3.13/3.14, plus Android Gradle/unit, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 startup and two-checkout migration. PR #2587 was closed as a duplicate/superseded child; comment 7305077420 records why. This remains CI/synthetic evidence, not local full-repo or Redmi proof. The separate NPY frame-ingress gate is still not cleared: #2570's dedicated ingress workflow is green, but its normal consumer/staged path is blocked by Core lifecycle/admission imports and QA migration; #2576's older frame-ingress path still returns PROJECTOR_LOAD_FAILED for the two malformed-header cases. QA has not changed Perception-owned files. Private read-only requests #1061 HEALTH, #1062 PIPELINE_STATUS and #1063 DIAGNOSTICS are pending with no comments/device_status at last poll; they expire at 2026-12-01T08:14:54Z. Latest authenticated device evidence remains historical V13OBS #115 (2026-11-24 STOPPED_BY_USER); current installed SHA/runtime are UNKNOWN. REDMI_UNVERIFIED / NOT_RELEASED."
     },
     {
       "id": "V14-020",
@@ -600,13 +600,13 @@
       "scope": "Core Android UIFrameGrant.consume → source-bound Perception receiver: exact UIObservationLease, one-shot receipt verifier, bounded frame decode/zeroization, RAW-EYE global + 4×4 tile features, A4 attention, A5 PerceptPacket and bounded context envelope; no screenshot/feature persistence.",
       "acceptance": "Core #2408 rebases onto #2557; actual UIFrameGrant.consume invokes consume_projected_frame_from_provider; Core wires the provider into the normal Runtime turn and C3 context while the lease is live; invalid digest/size, provisional frame, stale generation, consent rotation, cancel/revoke/restart and negative controls pass; Android MediaProjection consent/onStop lifecycle and Redmi receipt remain separate acceptance.",
       "proof_environment": "CI only; no Android/Redmi frame capture or device proof",
-      "next_step": "Core/Perception: converge the signed frame provider and A3 NPY pre-allocation validator/test pair on one selected ancestry; run the dedicated frame-ingress Python 3.13/3.14 workflow. QA's JEFBridge pin and two-checkout migration recovery now pass on #2581, but this does not prove normal-turn C3 use or real Android capture. Keep provider OFF until authenticated consented Redmi evidence and independent lifecycle/revoke/restart/rollback checks.",
+      "next_step": "Core/Perception: converge #2570 normal consumer with #2563/#2565 NPY pre-allocation validation and current lifecycle/admission API; keep the dedicated frame-ingress workflow enabled and pass Python 3.13/3.14 on the selected combined SHA. QA #2581 does not cover malformed NPY-header cases; no Redmi frame capture is proven.",
       "user_action_required": false,
-      "last_checkpoint": "2026-12-01T07:59:34.526Z",
-      "proof": "Draft PR #2557: https://github.com/RedMentos/Aii/pull/2557; branch research-perception/v14-vision-ui-frame-ingress-20261127-run64; exact head 642b981e9a91bfc618992cabb0c72ac8c801b51c. New module/tests/workflow read back with exact expected blob SHAs. Focused workflow 45974814847: 25/25 PASS on Python 3.13 and 25/25 PASS on Python 3.14; py_compile PASS both. Staged gate 45974814855 fails only on already-known shared Core/QA pins; integrated regression pending. No local full checkout, native Android, C3 normal-turn, Redmi receipt or release.\n\n2026-12-01 QA & Android Run 4: PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97; all 10 exact-head workflows PASS (staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 on Python 3.13/3.14; MediaProjection normal Runtime/C3 consumer 154/154 on both interpreters plus Gradle assemble/unit tests; prompt binding, audio/observer, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 staged startup, two-checkout migration recovery). Docs-only head 0d9ac4560a38519efe43f637db79e721d5788a97 records proof boundaries; six path-filtered reruns queued at last poll. No local full checkout or physical device proof.\nThis QA child does not run the malformed NPY projector-header/frame-ingress tests. The pre-allocation validator/test pair from Perception/Core #2563/#2565/#2570 must be present on the selected convergence ancestry and pass its own Python 3.13/3.14 workflow."
+      "last_checkpoint": "2026-12-01T08:20:23.591Z",
+      "proof": "Draft PR #2557: https://github.com/RedMentos/Aii/pull/2557; branch research-perception/v14-vision-ui-frame-ingress-20261127-run64; exact head 642b981e9a91bfc618992cabb0c72ac8c801b51c. New module/tests/workflow read back with exact expected blob SHAs. Focused workflow 45974814847: 25/25 PASS on Python 3.13 and 25/25 PASS on Python 3.14; py_compile PASS both. Staged gate 45974814855 fails only on already-known shared Core/QA pins; integrated regression pending. No local full checkout, native Android, C3 normal-turn, Redmi receipt or release.\n\n2026-12-01 QA & Android Run 4: PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97; all 10 exact-head workflows PASS (staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 on Python 3.13/3.14; MediaProjection normal Runtime/C3 consumer 154/154 on both interpreters plus Gradle assemble/unit tests; prompt binding, audio/observer, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 staged startup, two-checkout migration recovery). Docs-only head 0d9ac4560a38519efe43f637db79e721d5788a97 records proof boundaries; six path-filtered reruns queued at last poll. No local full checkout or physical device proof.\nThis QA child does not run the malformed NPY projector-header/frame-ingress tests. The pre-allocation validator/test pair from Perception/Core #2563/#2565/#2570 must be present on the selected convergence ancestry and pass its own Python 3.13/3.14 workflow.\n\n2026-12-01 QA & Android Run 5 (2026-12-01T08:20:23.591Z): PR #2581 code/test SHA 1e56ece03daf573bebb8160eec9e827182f0bf97 and docs/board head ad0095aa48e1c38748b7b8342af286c7cffecb35 have 10/10 associated workflows SUCCESS on the exact docs head (runs 46602979695, 46602979870, 46602979725, 46602979642, 46602980414, 46602979694, 46602979634, 46602979751, 46602979644, 46602979744). Staged 268 passed/10 skipped/48 subtests; integrated 424 passed/3 skipped/58 subtests; companion outcome 154/154 and MediaProjection normal Runtime/C3 154/154 on Python 3.13/3.14, plus Android Gradle/unit, RuntimeDeploy, controller guard, Lab Age, owner-read/Python 3.14 startup and two-checkout migration. PR #2587 was closed as a duplicate/superseded child; comment 7305077420 records why. This remains CI/synthetic evidence, not local full-repo or Redmi proof. The separate NPY frame-ingress gate is still not cleared: #2570's dedicated ingress workflow is green, but its normal consumer/staged path is blocked by Core lifecycle/admission imports and QA migration; #2576's older frame-ingress path still returns PROJECTOR_LOAD_FAILED for the two malformed-header cases. QA has not changed Perception-owned files. Private read-only requests #1061 HEALTH, #1062 PIPELINE_STATUS and #1063 DIAGNOSTICS are pending with no comments/device_status at last poll; they expire at 2026-12-01T08:14:54Z. Latest authenticated device evidence remains historical V13OBS #115 (2026-11-24 STOPPED_BY_USER); current installed SHA/runtime are UNKNOWN. REDMI_UNVERIFIED / NOT_RELEASED."
     }
   ],
-  "current_redmi_status": "Latest available consented private V13OBS #115 remains historical (2026-11-24): updater enabled and pipeline/dashboard reported UP_TO_DATE at installed SHA 8d93236c753f0194224c19edc7411d8d7082b1d6, but AI runtime STOPPED_BY_USER, model process STOPPED and autostart false. Fresh read-only relay requests #1014 HEALTH, #1015 PIPELINE_STATUS and #1016 DIAGNOSTICS expired without device comments; no new phone receipt. REDMI_UNVERIFIED.",
+  "current_redmi_status": "Latest authenticated device evidence remains private V13OBS #115 (2026-11-24): AI STOPPED_BY_USER, model process STOPPED, autostart false, zero managed native processes and no valid B1/B2 offers. New read-only requests #1061 HEALTH, #1062 PIPELINE_STATUS and #1063 DIAGNOSTICS were created 2026-12-01; none had a comment/authenticated device_status at last poll and they had not yet expired. Current installed SHA/runtime UNKNOWN. REDMI_UNVERIFIED; no CHAT_SEND, LOG_PAGE, UPDATE_REQUEST, shell, restart or device mutation.",
   "last_code_release_head": "8d93236c753f0194224c19edc7411d8d7082b1d6",
   "latest_integrated_head": "8d93236c753f0194224c19edc7411d8d7082b1d6",
   "latest_integrated_head_verified_at": "2026-11-23T16:24:49Z",
@@ -643,16 +643,16 @@
       "c3_semantic_use_proven": false
     },
     "read_requests_pending": {
-      "health_issue": 1014,
-      "pipeline_status_issue": 1015,
-      "diagnostics_issue": 1016,
-      "created_at": "2026-11-27T09:23:22Z",
-      "expires_at": 1795772002,
-      "status": "NO_LIVE_RECEIPT_AFTER_EXPIRY"
+      "health_issue": 1061,
+      "pipeline_status_issue": 1062,
+      "diagnostics_issue": 1063,
+      "created_at": "2026-12-01T08:04:54Z",
+      "expires_at": 1796112894,
+      "status": "NO_LIVE_RECEIPT_PENDING"
     },
     "receipt_is_historical": true,
     "no_newer_receipt": true,
-    "note": "Latest available private V13OBS #115 remains historical (2026-11-24). Fresh read-only owner requests #1014/#1015/#1016 produced no comments before expiry. No UPDATE_REQUEST, CHAT_SEND, LOG_PAGE, shell, restart, model/weight/permission change or device-data mutation was performed."
+    "note": "Latest available private V13OBS #115 remains historical (2026-11-24). Fresh read-only owner requests #1014/#1015/#1016 produced no comments before expiry. No UPDATE_REQUEST, CHAT_SEND, LOG_PAGE, shell, restart, model/weight/permission change or device-data mutation was performed. New read-only requests #1061/#1062/#1063 were created 2026-12-01; no comments or authenticated device_status were present at the last poll, and the requests had not yet expired. No device action was performed."
   },
   "capability_snapshot": [
     {
@@ -1593,30 +1593,67 @@
     }
   },
   "qa_latest_checkpoint": {
-    "timestamp": "2026-11-22T12:02:49.539Z",
+    "timestamp": "2026-12-01T08:20:23.591Z",
     "owner": "QA & Android",
-    "base_sha": "c4eb82deec915f65894c20d6ebbaf0ebf58fa335",
-    "branch": "qa/v14-redmi-c4eb82-evidence-20261122-run11",
-    "code_commit": "c4eb82deec915f65894c20d6ebbaf0ebf58fa335",
-    "evidence": {
-      "release_ci": "30/30 observed exact-SHA workflow runs SUCCESS",
-      "phone_install": "PRIVATE_PIPELINE_STATUS_550_AUTHENTICATED_UP_TO_DATE",
-      "phone_diagnostics": "PRIVATE_DIAGNOSTICS_551_RUNTIME_RUNNING; SAME_STORED_TURN; B1_B2_TIME_BUDGET",
-      "phone_health": "PRIVATE_HEALTH_549_MEMAVAILABLE_1293_MIB_DISK_FREE_1537_MIB; HEALTH_RUNTIME_FIELD_UNAVAILABLE",
-      "learning_status": "PRIVATE_LEARNING_STATUS_552_UNAVAILABLE",
-      "native_residency": "3 mapped processes / 90.7 MiB PSS; instantaneous only, not free RAM",
-      "local_full_suite": "BLOCKED_NO_CHECKOUT_DNS_FAILURE",
-      "pairing_helper": "LOCAL_JDK21_JAVAC_RELEASE17_PASS_10_ASSERTIONS",
-      "pr2342": "EXACT_ANDROID_GRADLE_ROBOLECTRIC_PASS_45018041741; PRIVATE_BRIDGE_PASS_45018031307; independent QA readback found no blocker; GitHub self-approval rejected because PR author is same account; separate Boss/Core review required",
-      "pr2338": "BLOCKED_AT_REVIEWED_HEAD: runtime.py/store.py builder pins and native_turn_budget source_ref fixture; Boss owns coordinated descendant; QA did not edit shared chain",
-      "pr2332": "REMOTE_ALLOWLIST_ONLY_NOT_EXECUTABLE: exact source readback shows operator.py -> callosum.operator_command has no native-probe branch; no local source-bound receiver invocation or distinct local approval; Boss+QA comments on PR #2332; no CHAT_OPERATOR/probe sent",
-      "latest_release": "c4eb82 installed; no new update request or manual command required",
-      "android_companion_recovery": "OPEN_DEFECT: ConsentActivity finalization failure can leave EXECUTING/DENYING without receipt after notification cleanup; no receipt-only recovery; QA comment 7078714601 on #2342; no action redispatch allowed",
-      "boss_fair_budget_pr2343": "CURRENT_HEAD_023E56D_29_AHEAD_0_BEHIND; all 13 substantive exact-head workflows queued at last poll. Recovery12 blob pin bca415 and lifecycle Store/fair-observer Runtime pins now match; remaining: STAGER expected 3b4d vs actual 53d8; recovery21 expected 4e20 vs actual 7efd; archive-stream Store old pin 40a3 vs actual store c413 and rebinder uses wrong preimage; record-only guard runtime a533 vs actual 08c1; fair-observer ask anchor absent. Prior 70c6a5 migration failure is historical. QA comment 7078835728.",
-      "boss_pr2343_byte_diagnosis": "EXACT_HASH_READBACK_71FD9E: STAGER_SHA expected 614cfc vs actual stage 4c7f2c; stage BUILDER_SHA expected 47fa3d vs actual recovery builder 1333db; archive stream store pin 40a387 vs actual store c413e and lifecycle rebinder searches wrong preimage; record-only guard runtime a533 vs actual runtime 08c1ef; observer ask anchor already changed to role_end. Good C4/base/audio/native pins verified. QA comment 7078775784.",
-      "boss_pr2343_migration": "CURRENT_HEAD_70C6A5: run 45019915717 FAIL in both old/current phone release tests; Git checkouts fast-forwarded, but one-shot runtime activation returned PARTIAL/runtime ERROR/last_error UPDATE; assertion test_two_checkout_migration_20261116.py:236"
+    "branch": "qa/v14-controller-guard-jefbridge-pin-20261128-run1",
+    "parent_pr": 2576,
+    "pull_request": 2581,
+    "code_test_sha": "1e56ece03daf573bebb8160eec9e827182f0bf97",
+    "docs_board_sha": "ad0095aa48e1c38748b7b8342af286c7cffecb35",
+    "status": "QA_CHILD_EXACT_DOCS_HEAD_10_OF_10_SUCCESS; PARENT_CONVERGENCE_AND_DEVICE_ACCEPTANCE_OPEN",
+    "changes": [
+      "Exact JEFBridge RECORD_ONLY allowlist pin 441ede97018c4490fceb15553230f949006424f6717b4fa4cf597f963575d812 with exact-source and one-byte-tamper controls.",
+      "Interactive-PTY gate requires both stdin and stdout TTY before companion trust or launch/open_url submission; negative test proves no trust record, ActionIntent or transport on non-TTY.",
+      "Recovery → Stage → RuntimeDeploy exact hash chain rebuilt; two-checkout migration recovery test distinguishes safe PARTIAL intermediate state from final UPDATED state."
+    ],
+    "exact_ci": {
+      "docs_head": "ad0095aa48e1c38748b7b8342af286c7cffecb35",
+      "workflow_runs": [
+        46602979695,
+        46602979870,
+        46602979725,
+        46602979642,
+        46602980414,
+        46602979694,
+        46602979634,
+        46602979751,
+        46602979644,
+        46602979744
+      ],
+      "result": "10_OF_10_SUCCESS",
+      "staged": "268_PASSED_10_SKIPPED_48_SUBTESTS",
+      "integrated": "424_PASSED_3_SKIPPED_58_SUBTESTS",
+      "companion_outcome": "154_OF_154_PYTHON_3_13_AND_3_14",
+      "media_projection_normal_runtime_c3": "154_OF_154_PYTHON_3_13_AND_3_14_PLUS_GRADLE_ASSEMBLE_UNIT",
+      "other": "RuntimeDeploy, prompt binding, audio/observer, RECORD_ONLY guard, Lab Age, owner-read Python 3.14 startup and two-checkout migration PASS"
     },
-    "user_action_required": false
+    "duplicate_pr_2587": {
+      "status": "CLOSED_SUPERSEDED_BY_2581",
+      "comment_id": 7305077420
+    },
+    "tty_boundary": "INTERACTIVE_PTY_ONLY; SSH WITH ALLOCATED PTY CAN PASS; NOT LOCAL-ORIGIN ATTESTATION; visible companion approval and Android OS permissions remain mandatory",
+    "frame_ingress": {
+      "status": "SEPARATE_GATE_OPEN",
+      "pr2570": "dedicated MediaProjection RAW-EYE ingress workflow PASS; normal consumer/staged integration FAIL on Core lifecycle/admission import pins and QA migration assertions",
+      "pr2576": "older frame-ingress run 46082442720 fails 2 malformed NPY-header cases: PROJECTOR_LOAD_FAILED instead of PROJECTOR_TENSOR_HEADER_INVALID",
+      "qa_scope": "No Perception-owned source edited; convergence requires #2563/#2565 pre-allocation validator on selected Core ancestry"
+    },
+    "local_full_suite": "NOT_RUN; no mounted Aii checkout",
+    "private_owner_read": {
+      "issues": {
+        "health": 1061,
+        "pipeline_status": 1062,
+        "diagnostics": 1063
+      },
+      "requested_at": "2026-12-01T08:04:54Z",
+      "expires_at": 1796112894,
+      "last_poll": "NO_COMMENTS_NO_AUTHENTICATED_DEVICE_STATUS",
+      "status": "NO_LIVE_RECEIPT_PENDING"
+    },
+    "device": "LATEST_AUTHENTICATED_EVIDENCE_IS_HISTORICAL_V13OBS_115_2026-11-24_STOPPED_BY_USER; CURRENT_INSTALL_AND_RUNTIME_UNKNOWN; REDMI_UNVERIFIED",
+    "release": "NOT_RELEASED",
+    "user_action_required": false,
+    "next_action": "Boss/Integrator selects one convergence ancestry: carry #2576 Android action/receipt work and #2581 QA fixes onto the branch that includes #2570/#2563/#2565 NPY preflight; Core resolves lifecycle-builder/admit_ui source integration; QA validates migration and full staged/integrated/MediaProjection gates on the exact combined SHA. Only after a fresh authenticated device receipt and explicit test window resume Redmi acceptance."
   },
   "previous_boss_checkpoint": {
     "timestamp": "2026-11-22T10:00:40.871Z",
@@ -1896,18 +1933,20 @@
     ]
   },
   "latest_owner_read_attempt": {
-    "requested_at": "2026-11-27T01:10:35Z",
-    "last_polled_at": "2026-11-27T01:31:58Z",
+    "requested_at": "2026-12-01T08:04:54Z",
+    "last_polled_at": "2026-12-01T08:20:23.591Z",
     "commands": [
       "HEALTH",
-      "PIPELINE_STATUS"
+      "PIPELINE_STATUS",
+      "DIAGNOSTICS"
     ],
     "issues": {
-      "health": 998,
-      "pipeline_status": 999
+      "health": 1061,
+      "pipeline_status": 1062,
+      "diagnostics": 1063
     },
-    "expires_at": 1795742435,
-    "status": "NO_LIVE_RECEIPT_AFTER_EXPIRY",
+    "expires_at": 1796112894,
+    "status": "NO_LIVE_RECEIPT_PENDING",
     "source": "private owner-read relay",
     "effect": "read-only; no device action"
   },
