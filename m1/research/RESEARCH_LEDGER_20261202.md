@@ -72,4 +72,18 @@ Machine-readable summary: `m1/research/results/context_delivery_experiment_20261
 - **GitHub Actions:** run `46812258988`, completed SUCCESS on hosted Linux; Python 3.13.18, PyTorch 2.10.0+cpu; compile PASS; pytest 5/5 PASS in 4.16 s. Non-fatal warning: NumPy is not installed in that workflow environment.
 - **Local scratch:** CPython 3.13.5 / PyTorch 2.10.0+cpu; compile PASS; pytest 5/5 PASS; four-arm experiment completed. This is not a Redmi or Android measurement.
 - **Device / deployment:** REDMI_UNVERIFIED. M1 currently has no product runtime, updater or release path; no model, weights, permissions or user data were changed.
-- **Next owner action:** implement a counterfactual state-swap/reuse probe, then a sequential second-task retention experiment. Keep readout correctness, late retention and state reusability separate; include shuffled/wrong-context and no-update controls.
+- **Next owner action:** implement a sequential second-task retention experiment with source-bound delayed learning signals, a no-update baseline, shuffled/wrong-source controls and previous-task utility.
+
+
+## Follow-up: counterfactual state transplant
+
+A further probe was added after the first checkpoint, following R-006's distinction between a readable answer and a state that remains reusable.
+
+- Prefix depth 4; suffix depth 4; 9 start states; all 12 ordered source/target context pairs per start; **108 interventions per delivery mode**.
+- A source context's hidden state is transplanted into a different target-context continuation for the same external start. Continuation is first run with no repeated context cue. A wrong-start hidden state is the negative control. For the per-step arm, a second control re-injects the source context at every continuation step.
+- **Initial-only context:** state-transplant continuation exact on the source future **100%**; target-state continuation exact **100%**; wrong-start state control **0%**; transplant redirects away from the target context's expected future **100%**.
+- **Per-step context:** without re-injection, state-transplant and target-state continuation exact are both **2.78%**; wrong-start control **0%**. Re-injecting the source context at every continuation step restores **100%** exact source continuation.
+- Interpretation: in this toy, initial-state conditioning leaves a reusable context-bearing recurrent state; per-step conditioning gives better ordinary extrapolation while the cue is present, but the prefix state alone is not sufficient to continue the source trajectory after the cue is removed. This is a mechanistic trade-off, not a general cognitive result or an M1 design decision.
+- Local scratch regression after adding this test: compile PASS; pytest **6/6 PASS**. The updated exact repository source is expected to rerun in hosted CI.
+
+The next experiment is now sequential second-task learning/retention, not another context-delivery variant.
