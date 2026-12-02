@@ -9,6 +9,21 @@ import test_process_restart_instrumented as harness
 
 
 class InstrumentationDriverTests(unittest.TestCase):
+    def test_workflow_does_not_wait_for_device_before_emulator_runner(self):
+        from pathlib import Path
+
+        workflow_path = (
+            Path(__file__).resolve().parents[2]
+            / ".github" / "workflows" / "v14-android-companion.yml"
+        )
+        workflow = workflow_path.read_text(encoding="utf-8")
+        start = workflow.index("      - name: Start ADB server before emulator launch")
+        runner = workflow.index("uses: reactivecircus/android-emulator-runner", start)
+        prelaunch = workflow[start:runner]
+        self.assertIn("adb start-server", prelaunch)
+        self.assertIn("adb devices -l", prelaunch)
+        self.assertNotIn("adb wait-for-device", prelaunch)
+
     def test_instrumentation_unlocks_emulator_without_prelaunching_target(self):
         output = "INSTRUMENTATION_RESULT: stream=\n\nOK (1 test)\nINSTRUMENTATION_CODE: -1"
         with (
