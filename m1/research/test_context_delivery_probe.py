@@ -74,3 +74,18 @@ def test_no_architecture_depth_cap():
     assert states.shape == (2, 17, 16)
     assert torch.isfinite(logits).all()
     assert torch.isfinite(states).all()
+
+
+def test_state_swap_separates_internal_context_from_repeated_external_cue():
+    from m1.research.context_delivery_probe import state_swap_experiment
+    result = state_swap_experiment(seed=20261202, steps=400)
+    initial = result["conditions"]["initial"]
+    per_step = result["conditions"]["per_step"]
+    assert initial["ordered_context_pairs"] == 108
+    assert initial["state_transplant_exact_on_source_future"] == 1.0
+    assert initial["target_state_continuation_exact"] == 1.0
+    assert initial["wrong_start_state_exact_on_source_future"] == 0.0
+    assert per_step["state_transplant_exact_on_source_future"] < 0.1
+    assert per_step["target_state_continuation_exact"] < 0.1
+    assert per_step["source_context_reinjected_exact"] == 1.0
+    assert per_step["wrong_start_state_exact_on_source_future"] == 0.0
