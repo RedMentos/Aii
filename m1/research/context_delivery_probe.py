@@ -183,6 +183,95 @@ def train_condition(
         torch.set_num_threads(old_threads)
 
 
+
+def continue_from_state(model: ContextProbe, x: Tensor, state: Tensor, depth: int,
+                        context: Tensor | None = None):
+    """Continue from a supplied hidden state, optionally re-injecting context."""
+    if type(depth) is not int or depth < 1:
+        raise ValueError("depth must be positive")
+    encoded = torch.tanh(model.encoder(x))
+    cue = model.context(context) if context is not None else None
+    logits = []
+    with torch.no_grad():
+        for _ in range(depth):
+            cell_input = encoded if cue is None else encoded + cue
+            state = model.cell(cell_input, state)
+            logits.append(model.readout(state))
+    return torch.stack(logits, 1)
+
+
+def state_swap_condition(delivery: str, *, seed: int = 20261202,
+                         steps: int = 400, prefix: int = 4, suffix: int = 4):
+    """Test whether a context-bearing prefix state can continue without re-cueing."""
+    model, _ = train_condition(delivery, "fixed", seed=seed, steps=steps)
+    model.eval()
+    starts = torch.arange(N).repeat_interleave(4)
+    contexts = torch.arange(4).repeat(N)
+    x = F.one_hot(starts, N).float()
+    with torch.no_grad():
+        _, trace = model(x, contexts, prefix, delivery=delivery, trace=True)
+    states = trace[:, -1, :].reshape(N, 4, model.hidden)
+
+    total = source_ok = target_ok = wrong_start_ok = redirect = reinjected_ok = 0
+    for start in range(N):
+        x_now = x[start * 4:start * 4 + 1]
+        wrong_start = (start + 1) % N
+        for source_context in range(4):
+            for target_context in range(4):
+                if source_context == target_context:
+                    continue
+                source_state = states[start, source_context:source_context + 1]
+                target_state = states[start, target_context:target_context + 1]
+                source_prediction = continue_from_state(model, x_now, source_state, suffix)[0].argmax(-1)
+                target_prediction = continue_from_state(model, x_now, target_state, suffix)[0].argmax(-1)
+                wrong_prediction = continue_from_state(
+                    model, x_now, states[wrong_start, source_context:source_context + 1], suffix
+                )[0].argmax(-1)
+                source_expected = targets_for(
+                    torch.tensor([start]), torch.tensor([source_context]), prefix + suffix
+                )[0, prefix:]
+                target_expected = targets_for(
+                    torch.tensor([start]), torch.tensor([target_context]), prefix + suffix
+                )[0, prefix:]
+                source_ok += int(torch.equal(source_prediction, source_expected))
+                target_ok += int(torch.equal(target_prediction, target_expected))
+                wrong_start_ok += int(torch.equal(wrong_prediction, source_expected))
+                redirect += int(not torch.equal(source_prediction, target_expected))
+                if delivery == "per_step":
+                    reinjected = continue_from_state(
+                        model, x_now, source_state, suffix,
+                        context=torch.tensor([source_context], dtype=torch.long),
+                    )[0].argmax(-1)
+                    reinjected_ok += int(torch.equal(reinjected, source_expected))
+                total += 1
+
+    return {
+        "delivery": delivery,
+        "prefix_depth": prefix,
+        "suffix_depth": suffix,
+        "ordered_context_pairs": total,
+        "state_transplant_exact_on_source_future": source_ok / total,
+        "target_state_continuation_exact": target_ok / total,
+        "wrong_start_state_exact_on_source_future": wrong_start_ok / total,
+        "transplant_redirects_away_from_target": redirect / total,
+        "source_context_reinjected_exact": reinjected_ok / total if delivery == "per_step" else None,
+        "evidence": "LOCAL_LINUX_SYNTHETIC_RESEARCH_PROBE",
+    }
+
+
+def state_swap_experiment(seed: int = 20261202, steps: int = 400):
+    return {
+        "schema": "m1.state-swap-experiment/1",
+        "seed": seed,
+        "pairs_per_delivery": 108,
+        "conditions": {
+            delivery: state_swap_condition(delivery, seed=seed, steps=steps)
+            for delivery in ("initial", "per_step")
+        },
+        "interpretation": "synthetic hidden-state intervention only; no M1 architecture selection",
+    }
+
+
 def save_checkpoint(model: ContextProbe, path: str | Path, delivery: str, horizon: str):
     torch.save({
         "schema": "m1.context-probe/1",
@@ -217,6 +306,7 @@ def run_experiment(path: str | Path | None = None, steps: int = 400):
         "seed": 20261202,
         "task": "two permutation families; same shared GRUCell; no halting",
         "conditions": arms,
+        "state_swap": state_swap_experiment(steps=steps),
         "interpretation": "synthetic mechanism evidence only; no architecture selection",
     }
     if path:
