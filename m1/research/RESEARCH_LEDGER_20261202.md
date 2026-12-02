@@ -62,3 +62,14 @@ Machine-readable summary: `m1/research/results/context_delivery_experiment_20261
 - Do not introduce halting, fixed-point penalties, early exits or a depth cap based on this result.
 - Next: add a counterfactual state-swap/reuse test and a sequential second-task retention test. Distinguish “answer can be decoded” from “state remains usable for further processing”; include wrong-context/shuffled-context controls and previous-task utility.
 - Structural growth, persistent long-lived learning, multimodal input, resource targets, target platform and first user-facing capability remain OPEN. This probe is not a runtime, Android test, real-data result or whole-system acceptance.
+
+
+## Repository checkpoint
+
+- **Branch:** `research-perception/m1-context-delivery-20261202`
+- **PR:** [#2590 — M1 research: compare context delivery and recurrent trajectory retention](https://github.com/RedMentos/Aii/pull/2590), OPEN / DRAFT, stacked on parent PR #2589. No merge or deployment performed.
+- **Checkpoint SHA before this ledger handoff update:** `8e7c89fab09ded93fee3af7c6f4c9f9f6dafb3a4`.
+- **GitHub Actions:** run `46812258988`, completed SUCCESS on hosted Linux; Python 3.13.18, PyTorch 2.10.0+cpu; compile PASS; pytest 5/5 PASS in 4.16 s. Non-fatal warning: NumPy is not installed in that workflow environment.
+- **Local scratch:** CPython 3.13.5 / PyTorch 2.10.0+cpu; compile PASS; pytest 5/5 PASS; four-arm experiment completed. This is not a Redmi or Android measurement.
+- **Device / deployment:** REDMI_UNVERIFIED. M1 currently has no product runtime, updater or release path; no model, weights, permissions or user data were changed.
+- **Next owner action:** implement a counterfactual state-swap/reuse probe, then a sequential second-task retention experiment. Keep readout correctness, late retention and state reusability separate; include shuffled/wrong-context and no-update controls.
