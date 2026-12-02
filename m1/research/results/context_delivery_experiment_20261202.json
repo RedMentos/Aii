@@ -8,11 +8,18 @@
   "optimizer_steps_per_arm": 400,
   "batch_size": 64,
   "fixed_depth": 8,
-  "jitter_depth_range": [4, 8],
-  "evaluation_depths": [8, 12, 16],
+  "jitter_depth_range": [
+    4,
+    8
+  ],
+  "evaluation_depths": [
+    8,
+    12,
+    16
+  ],
   "arms": {
     "initial_fixed": {
-      "accuracy_depth_8": 1.0,
+      "accuracy_depth_8": 1,
       "accuracy_depth_12": 0.7615740895271301,
       "accuracy_depth_16": 0.59375,
       "parameter_delta_l2": 31.067802120718948,
@@ -20,10 +27,12 @@
       "mean_gradient_norm": 0.042174151490617075,
       "nonzero_gradient_steps": 400,
       "context_ablation_equal": true,
-      "depth_histogram": {"8": 400}
+      "depth_histogram": {
+        "8": 400
+      }
     },
     "initial_jitter": {
-      "accuracy_depth_8": 1.0,
+      "accuracy_depth_8": 1,
       "accuracy_depth_12": 0.7662037014961243,
       "accuracy_depth_16": 0.6059027910232544,
       "parameter_delta_l2": 31.133877833445556,
@@ -31,10 +40,16 @@
       "mean_gradient_norm": 0.06884638465795433,
       "nonzero_gradient_steps": 400,
       "context_ablation_equal": true,
-      "depth_histogram": {"4": 87, "5": 86, "6": 72, "7": 69, "8": 86}
+      "depth_histogram": {
+        "4": 87,
+        "5": 86,
+        "6": 72,
+        "7": 69,
+        "8": 86
+      }
     },
     "per_step_fixed": {
-      "accuracy_depth_8": 1.0,
+      "accuracy_depth_8": 1,
       "accuracy_depth_12": 0.9722222089767456,
       "accuracy_depth_16": 0.9097222089767456,
       "parameter_delta_l2": 30.352225769189534,
@@ -42,10 +57,12 @@
       "mean_gradient_norm": 0.05697366400185274,
       "nonzero_gradient_steps": 400,
       "context_ablation_equal": true,
-      "depth_histogram": {"8": 400}
+      "depth_histogram": {
+        "8": 400
+      }
     },
     "per_step_jitter": {
-      "accuracy_depth_8": 1.0,
+      "accuracy_depth_8": 1,
       "accuracy_depth_12": 0.9120370149612427,
       "accuracy_depth_16": 0.8246527910232544,
       "parameter_delta_l2": 31.06461356519432,
@@ -53,7 +70,31 @@
       "mean_gradient_norm": 0.06929234619659837,
       "nonzero_gradient_steps": 400,
       "context_ablation_equal": true,
-      "depth_histogram": {"4": 87, "5": 86, "6": 72, "7": 69, "8": 86}
+      "depth_histogram": {
+        "4": 87,
+        "5": 86,
+        "6": 72,
+        "7": 69,
+        "8": 86
+      }
+    }
+  },
+  "state_swap": {
+    "prefix_depth": 4,
+    "suffix_depth": 4,
+    "ordered_context_pairs_per_delivery": 108,
+    "initial": {
+      "state_transplant_exact_on_source_future": 1,
+      "target_state_continuation_exact": 1,
+      "wrong_start_state_exact_on_source_future": 0,
+      "transplant_redirects_away_from_target": 1
+    },
+    "per_step": {
+      "state_transplant_exact_on_source_future": 0.027777777777777776,
+      "target_state_continuation_exact": 0.027777777777777776,
+      "wrong_start_state_exact_on_source_future": 0,
+      "source_context_reinjected_exact": 1,
+      "transplant_redirects_away_from_target": 1
     }
   }
 }
