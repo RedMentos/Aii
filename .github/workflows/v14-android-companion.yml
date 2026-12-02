@@ -62,7 +62,8 @@ jobs:
       - name: Start ADB server before emulator launch
         run: |
           adb start-server
-          adb wait-for-device
+          # The emulator-runner action starts the device below; do not wait for a device here.
+          adb devices -l
           adb devices -l
       - name: Record available emulator acceleration
         run: |
