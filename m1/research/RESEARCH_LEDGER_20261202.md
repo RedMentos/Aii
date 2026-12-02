@@ -92,8 +92,8 @@ The next experiment is now sequential second-task learning/retention, not anothe
 ## Final checkpoint after state-swap follow-up
 
 - **PR:** [#2590](https://github.com/RedMentos/Aii/pull/2590), OPEN / DRAFT, mergeable, stacked on parent [#2589](https://github.com/RedMentos/Aii/pull/2589). No merge or deployment.
-- **Final branch HEAD at this checkpoint:** `0c5e9cd84bb4c0bc82109814b8e26a051e7d4082`. Code update: `69544964720313b46fce31fc7591f4a7daac1b57`; test update: `73ad301533fc4b59303e896d0e2541055a5b700a`.
-- **Exact-repository CI:** run `46812722415` SUCCESS; compile PASS; pytest **6/6 PASS in 8.58 s**. Hosted Linux, Python 3.13.18, CPU PyTorch 2.10.0+cpu.
+- **Latest code/test/workflow checkpoint:** `0c5e9cd84bb4c0bc82109814b8e26a051e7d4082` (code update `69544964720313b46fce31fc7591f4a7daac1b57`; test update `73ad301533fc4b59303e896d0e2541055a5b700a`). A later documentation-only handoff commit is `37c80a2996df7db3b44093cb7d9fcd83ff2db83d`.
+- **Exact-repository CI:** run `46812873015` SUCCESS on documentation handoff commit `37c80a2996df7db3b44093cb7d9fcd83ff2db83d`; compile PASS; pytest **6/6 PASS in 7.59 s**. Hosted Linux, Python 3.13.18, CPU PyTorch 2.10.0+cpu. Earlier code checkpoint run `46812722415` also passed 6/6.
 - **Local scratch:** CPython 3.13.5 / PyTorch 2.10.0+cpu; compile PASS; pytest **6/6 PASS**; four-arm experiment and 216 state-transplant comparisons completed. This remains LOCAL_LINUX synthetic evidence.
 - **Related existing branch:** `research-perception/m1-context-switch-recurrence-20261201` is also unmerged and contains an event-token vs direct-context recurrent experiment (three event-mode seeds, dense supervision, length-128 tests). It is a related but different dynamic-context task. Do not create another isolated context-delivery PR; consolidate the state-swap/reuse method with that event-driven line after review.
 - **Device / product:** REDMI_UNVERIFIED; M1 still has no accepted runtime, updater or deployment path. No product model, installed weights, permissions or user data were changed.
