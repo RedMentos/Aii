@@ -1,16 +1,18 @@
-# CURRENT NEXT ACTION — QA & Android Run 8 (2026-12-02T08:02:16.507Z; Europe/Berlin 09:01 CET)
+# CURRENT NEXT ACTION — QA & Android Run 8 (2026-12-02T08:09:26.542Z; Europe/Berlin 09:09 CET)
 
-**User action: none.** Run started 2026-12-02 08:45:03 CET. This checkpoint records the current hosted-CI state; the Android emulator process-restart job is still running. No Termux command, UPDATE_REQUEST, CHAT_SEND, LOG_PAGE, shell, phone restart, model/weight/permission change or device-data mutation was performed.
+**User action: none.** Run started 2026-12-02 08:45:03 CET. No Termux command, UPDATE_REQUEST, CHAT_SEND, LOG_PAGE, shell, phone restart, model/weight/permission change or device-data mutation was performed.
 
 ## Exact release and QA branch
 
 - Release-development branch `gpt6/v13-private-remote-bridge-20261111` remains `8d93236c753f0194224c19edc7411d8d7082b1d6`; independently read back **22/22 associated GitHub Actions workflows SUCCESS**. This is not a new release and does not prove current phone installation.
-- QA child [#2581](https://github.com/RedMentos/Aii/pull/2581) remains DRAFT, stacked on Core [#2576](https://github.com/RedMentos/Aii/pull/2576). Prior QA code/test SHA `1e56ece03daf573bebb8160eec9e827182f0bf97` and exact docs-head CI were 10/10 SUCCESS: staged 268 passed / 10 skipped / 48 subtests; integrated 424 passed / 3 skipped / 58 subtests; companion-outcome and MediaProjection normal Runtime/C3 consumer 154/154 on Python 3.13 and 3.14; Gradle, RuntimeDeploy, prompt binding, audio/observer, RECORD_ONLY guard, Lab Age, owner-read/Python 3.14 startup and two-checkout migration passed.
-- **New QA defect fixed:** Core #2576's `.github/workflows/v14-android-companion.yml` ran `adb wait-for-device` *before* the later `android-emulator-runner` action launches the emulator. The process-restart job rerun on old head `18e1c20d309b633f3a0e3a637000456480844130` remained stuck at that prelaunch step. QA removed the blocking wait, retained `adb start-server` and nonblocking `adb devices -l`, and added a regression test to `test_process_restart_instrumented_unit.py`.
-- Workflow fix commit: `ca223fec9d8668f330c803fea180c699b96cc79e`. Regression-test/current branch head: `218cf6c5df763115b2f2b678bc83c0d8b0c00270`. Work-board update: `34b751b192644a13e866737a62df591f320899f0`.
-- Exact new-head CI runs: `46837309202`, `46837308934`, `46837309081`, `46837308960`, `46837308922`, `46837308749`, `46837308799`, `46837308803`, `46837308912`, `46837309131`, `46837309201`. At this checkpoint one workflow (controller guard `46837308912`) is SUCCESS and ten remain in progress. In Android workflow `46837309081`, the new workflow-order regression step passed; Gradle companion build and emulator process-restart are still running. The emulator job has not yet reported process-death success.
-- The old run `46097874079` remains in progress at its prelaunch `adb wait-for-device` step; it has not reached the emulator. Do not count it as a lifecycle PASS.
-- This workflow fix is QA/hosted-CI evidence only. No physical Redmi proof is implied.
+- QA child [#2581](https://github.com/RedMentos/Aii/pull/2581) remains DRAFT, stacked on Core [#2576](https://github.com/RedMentos/Aii/pull/2576). Prior QA code/test SHA `1e56ece03daf573bebb8160eec9e827182f0bf97` and its exact CI were 10/10 SUCCESS: staged 268 passed / 10 skipped / 48 subtests; integrated 424 passed / 3 skipped / 58 subtests; companion-outcome and MediaProjection normal Runtime/C3 consumer 154/154 on Python 3.13 and 3.14; Gradle, RuntimeDeploy, prompt binding, audio/observer, RECORD_ONLY guard, Lab Age, owner-read/Python 3.14 startup and two-checkout migration passed.
+- **New QA defect fixed:** Core #2576's `.github/workflows/v14-android-companion.yml` ran `adb wait-for-device` *before* the later `android-emulator-runner` action launches the emulator. The old process-restart rerun `46097874079` remained at that prelaunch step. QA removed the blocking wait, retained `adb start-server` and nonblocking `adb devices -l`, and added a regression test to `test_process_restart_instrumented_unit.py`.
+- Workflow fix commit: `ca223fec9d8668f330c803fea180c699b96cc79e`. Regression-test/code-test head: `218cf6c5df763115b2f2b678bc83c0d8b0c00270`. Work Board readback commit: `8485018e2a799df07c545fcca896bdc765e17644`; this handoff update follows it.
+- **Exact code/test head 218cf6:** 10/11 associated workflows SUCCESS. Staged runtime and integrated regression both PASS; companion Gradle/unit job PASS; the controller guard, migration, RuntimeDeploy, owner-read, prompt binding, audio/observer and MediaProjection normal consumer jobs PASS. Only Android companion run `46837309081` remains in progress.
+- In run `46837309081`, the static emulator-order regression passed, APK assembly passed, the ADB server setup passed, and the process-restart job `143308861580` reached the actual `Exercise stop and process-death restart on Android emulator` step. That step is **still running**; no process-death PASS is claimed yet.
+- The docs-only current branch head is `135ed7ffcbe4208aedaaa916a4fd9b24ef16e762`. Its separate 11-run matrix is 9 SUCCESS, 1 transient Maven Central HTTP 429 during `nativeruntime-dist-compat-1.0.16.jar` resolution, and 1 process-restart job still running. The corresponding Android Gradle job passed on code/test head 218cf6, so the 429 is treated as environment/rate-limit, not a source regression.
+- The old run `46097874079` remains stuck at its prelaunch `adb wait-for-device` step and has not reached the emulator. Do not count it as lifecycle evidence.
+- This is hosted CI/emulator evidence only. No physical Redmi proof is implied.
 
 ## Remaining Core/Perception convergence blockers
 
@@ -34,7 +36,8 @@
 
 ## Next action
 
-Wait for exact QA head `218cf6c5df763115b2f2b678bc83c0d8b0c00270` CI, especially the corrected emulator process-restart job. If green, notify Core and include the workflow-order fix in the selected convergence ancestry. Then rerun the full combined gate after Core/Perception resolve NPY preflight, `admit_ui` and lifecycle pins. No device update, restart, chat or model action until a fresh authenticated receipt and separate bounded device-test authorization.
+Wait for exact code-head emulator process-death result (run `46837309081`, job `143308861580`). If green, notify Core and retain the workflow-order fix in the selected convergence ancestry. Core/Perception still must converge #2576 action/receipt with #2565 NPY preflight and resolve #2570 admission/lifecycle imports and pins; QA reruns the full combined gate on that exact SHA. No device update, restart, chat or model action until a fresh authenticated receipt and separate bounded device-test authorization.
+
 
 ---
 
