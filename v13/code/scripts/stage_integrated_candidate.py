@@ -13,7 +13,7 @@ import shutil
 import tempfile
 
 BUILDER = 'scripts/termux_runtime_recovery_candidate_20261121.py'
-BUILDER_SHA = 'a6b69c8b14e0776c9f8bf793b66a2592cd6d090ee4228a017b4b938e3c69ec25'
+BUILDER_SHA = 'a56f53c51a15b871e4fdc0083f44f6a7375d87afd66902ebcfa8ee6250f703ab'
 ARITHMETIC_OVERLAY = 'scripts/integrated_arithmetic_guard_candidate_20261121.py'
 ARITHMETIC_OVERLAY_GIT_BLOB = '88c179a71387c5caba7bbd645f868a7cccf39d30'
 IGNORED = ('__pycache__', '*.pyc', '*.db', '*.sqlite', '*.sqlite3', '*.gguf',

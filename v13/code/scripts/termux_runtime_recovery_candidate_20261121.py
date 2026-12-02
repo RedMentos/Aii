@@ -8,7 +8,7 @@ import importlib.util
 from pathlib import Path
 
 BASE_BUILDER = "scripts/termux_runtime_recovery_candidate_20261112.py"
-BASE_BUILDER_BLOB_SHA1 = "ef6c5a6bdab702f1ab76366d3d3a1d9f796b4b1e"
+BASE_BUILDER_BLOB_SHA1 = "b59aa068c51150352ac656ee63585ffaf134061c"
 AUDIO_BUILDER = "scripts/integrated_audio_context_candidate_20261121.py"
 AUDIO_BUILDER_BLOB_SHA1 = "59a6974a5b7aba8d4f55e1e9a65b2321dbe4a468"
 C4_RECEIPT_BUILDER = "scripts/integrated_c4_c3_receipt_candidate_20261122.py"
@@ -18,7 +18,7 @@ NATIVE_RECEIVER_BLOB_SHA1 = "e27b47d6eccc28123f35480996dd71914da61a4e"
 GREETING_FASTPATH_BUILDER = "scripts/integrated_greeting_fastpath_candidate_20261127.py"
 GREETING_FASTPATH_BLOB_SHA1 = "3c71a71b4171f49c20b57fadee190b22576fa953"
 UI_RUNTIME_OVERLAY = "scripts/integrated_android_ui_runtime_candidate_20261127.py"
-UI_RUNTIME_OVERLAY_BLOB_SHA1 = "109e525011104db4febf68b041d99f766177353d"
+UI_RUNTIME_OVERLAY_BLOB_SHA1 = "fbd5efada84933cd994c0852b2a8c29825fc75da"
 
 
 def _git_blob_sha1(raw: bytes) -> str:
