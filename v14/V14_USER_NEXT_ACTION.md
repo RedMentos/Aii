@@ -1,3 +1,43 @@
+# CURRENT NEXT ACTION — QA & Android Run 8 (2026-12-02T08:02:16.507Z; Europe/Berlin 09:01 CET)
+
+**User action: none.** Run started 2026-12-02 08:45:03 CET. This checkpoint records the current hosted-CI state; the Android emulator process-restart job is still running. No Termux command, UPDATE_REQUEST, CHAT_SEND, LOG_PAGE, shell, phone restart, model/weight/permission change or device-data mutation was performed.
+
+## Exact release and QA branch
+
+- Release-development branch `gpt6/v13-private-remote-bridge-20261111` remains `8d93236c753f0194224c19edc7411d8d7082b1d6`; independently read back **22/22 associated GitHub Actions workflows SUCCESS**. This is not a new release and does not prove current phone installation.
+- QA child [#2581](https://github.com/RedMentos/Aii/pull/2581) remains DRAFT, stacked on Core [#2576](https://github.com/RedMentos/Aii/pull/2576). Prior QA code/test SHA `1e56ece03daf573bebb8160eec9e827182f0bf97` and exact docs-head CI were 10/10 SUCCESS: staged 268 passed / 10 skipped / 48 subtests; integrated 424 passed / 3 skipped / 58 subtests; companion-outcome and MediaProjection normal Runtime/C3 consumer 154/154 on Python 3.13 and 3.14; Gradle, RuntimeDeploy, prompt binding, audio/observer, RECORD_ONLY guard, Lab Age, owner-read/Python 3.14 startup and two-checkout migration passed.
+- **New QA defect fixed:** Core #2576's `.github/workflows/v14-android-companion.yml` ran `adb wait-for-device` *before* the later `android-emulator-runner` action launches the emulator. The process-restart job rerun on old head `18e1c20d309b633f3a0e3a637000456480844130` remained stuck at that prelaunch step. QA removed the blocking wait, retained `adb start-server` and nonblocking `adb devices -l`, and added a regression test to `test_process_restart_instrumented_unit.py`.
+- Workflow fix commit: `ca223fec9d8668f330c803fea180c699b96cc79e`. Regression-test/current branch head: `218cf6c5df763115b2f2b678bc83c0d8b0c00270`. Work-board update: `34b751b192644a13e866737a62df591f320899f0`.
+- Exact new-head CI runs: `46837309202`, `46837308934`, `46837309081`, `46837308960`, `46837308922`, `46837308749`, `46837308799`, `46837308803`, `46837308912`, `46837309131`, `46837309201`. At this checkpoint one workflow (controller guard `46837308912`) is SUCCESS and ten remain in progress. In Android workflow `46837309081`, the new workflow-order regression step passed; Gradle companion build and emulator process-restart are still running. The emulator job has not yet reported process-death success.
+- The old run `46097874079` remains in progress at its prelaunch `adb wait-for-device` step; it has not reached the emulator. Do not count it as a lifecycle PASS.
+- This workflow fix is QA/hosted-CI evidence only. No physical Redmi proof is implied.
+
+## Remaining Core/Perception convergence blockers
+
+- Core #2576 head `18e1c20d309b633f3a0e3a637000456480844130` still has two malformed NPY-header failures on both Python 3.13 and 3.14: malformed projector weights `(38,256)` and `(38,100000000)` return `PROJECTOR_LOAD_FAILED` instead of `PROJECTOR_TENSOR_HEADER_INVALID` before `np.load`. The current validator exists in Perception #2565/#2570; it must be carried into the selected Core ancestry. Keep the negative allocation-bomb test.
+- Alternate Core #2570's dedicated ingress and A5 visual bridge checks pass, but its normal consumer still fails with missing `admit_ui` import, and companion/staged integration fails on stale lifecycle-builder pins and migration semantics.
+- Boss/Core/Perception must select one compatible ancestry carrying the consent-gated action/receipt path and NPY-safe frame ingress, resolve the A5 admission API and lifecycle pins, then rebuild the exact Recovery → Stage → RuntimeDeploy chain. QA will rerun staged, integrated, migration, MediaProjection, companion and emulator process-restart gates on that exact combined SHA. QA has not edited Perception-owned ingress or Core-owned A5 API files.
+
+## M1 clean-room alignment (separate from V13/V14)
+
+- Read root `AGENTS.md`, `README.md`, `m1/ARCHITECTURE_CONTRACT.md`, `m1/OPEN_QUESTIONS.md` and `m1/QA_ACCEPTANCE.md` at M1 research head `16e6aa4b6edcc3dbdc26a182274f3e7178c487fb`.
+- Binding direction: one integrated knowledge system; distributed recurrent and state-dependent processing; shared weights can yield different activations under different internal states; no architecture-level loop cap; instrument trajectories before optimizing/halting; context must affect internal processing; genuine plasticity/growth and attributable learning signals require parameter, persistence, retention, restart, rollback and task-effect evidence. Do not invent separate Human/World or Self-State/World-State systems.
+- M1 is a clean-room project, **not V13/V14**. Its target platform, model family, training objective, input modalities, memory format and first user-facing capability remain OPEN. The original 23-November user transcript/PDF bytes were not available; do not reconstruct missing decisions. In particular, no Android target is currently selected for M1.
+- [M1 research PR #2590](https://github.com/RedMentos/Aii/pull/2590), exact head `16e6aa4b6edcc3dbdc26a182274f3e7178c487fb`, hosted run `46813031258` SUCCESS, compile PASS and 6/6 tests. It is a synthetic shared-GRUCell probe: initial-only vs per-step context, fixed depth 8 vs sampled 4–8, trajectory evaluation through depth 16 and 108 state-transplant pairs per delivery. Per-step context scored 97.22%/90.97% at depths 12/16 versus 76.16%/59.38% for initial-only in this toy, while the initial-only prefix state continued its source trajectory exactly in 100% of transplant pairs; per-step without re-injection was 2.78%, restored to 100% when the cue was re-injected. This exposes a context-quality/state-reuse trade-off, **not** an M1 architecture decision or product capability. The next research step is sequential second-task retention with source-bound delayed learning, no-update and wrong-source controls.
+- Do not conflate clean-room M1 with the separate `v14/m1` or `experiments/m1` UCI forecasting experiments.
+
+## Device and data boundary
+
+- Latest authenticated V13OBS #115 is historical (2026-11-24): at that snapshot installed SHA was `8d93236`, AI was STOPPED_BY_USER, autostart false, model process stopped, zero managed native processes and zero valid B1/B2 offers; last C3 result was FINAL but correctness was NOT_SCORED.
+- Private read-only requests #1067 HEALTH, #1068 PIPELINE_STATUS and #1069 DIAGNOSTICS expired 2026-12-02 07:27:29Z with zero comments/device_status. Current installed SHA and runtime state are UNKNOWN; **REDMI_UNVERIFIED**.
+- No LOG_PAGE was used because current explicit log-sharing opt-in is unknown. No UPDATE_REQUEST, CHAT_SEND, shell, restart, model/weight/permission change or user-data mutation. Preserve models, SQLite and chats.
+
+## Next action
+
+Wait for exact QA head `218cf6c5df763115b2f2b678bc83c0d8b0c00270` CI, especially the corrected emulator process-restart job. If green, notify Core and include the workflow-order fix in the selected convergence ancestry. Then rerun the full combined gate after Core/Perception resolve NPY preflight, `admit_ui` and lifecycle pins. No device update, restart, chat or model action until a fresh authenticated receipt and separate bounded device-test authorization.
+
+---
+
 # CURRENT NEXT ACTION — QA & Android Run 7 (2026-12-02T07:32:24Z; Europe/Berlin 08:32:24)
 
 **User action: none.** Run started 2026-12-02 08:17:29 CET and completed 08:32:24 CET. No runtime/source code was changed. No Termux command, UPDATE_REQUEST, CHAT_SEND, LOG_PAGE, shell, restart, model/weight/permission change or device mutation was performed.
