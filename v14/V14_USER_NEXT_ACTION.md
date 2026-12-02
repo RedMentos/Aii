@@ -1,3 +1,38 @@
+# CURRENT NEXT ACTION — QA & Android Run 7 (2026-12-02T07:32:24Z; Europe/Berlin 08:32:24)
+
+**User action: none.** Run started 2026-12-02 08:17:29 CET and completed 08:32:24 CET. No runtime/source code was changed. No Termux command, UPDATE_REQUEST, CHAT_SEND, LOG_PAGE, shell, restart, model/weight/permission change or device mutation was performed.
+
+## Exact repository and release state
+
+- Continuity/release-development branch `gpt6/v13-private-remote-bridge-20261111` is still exactly `8d93236c753f0194224c19edc7411d8d7082b1d6`; branch self-compare is identical. Its 22 associated GitHub Actions workflow runs are all completed SUCCESS. This remains a Release-development SHA, not a new release or current phone receipt.
+- QA PR [#2581](https://github.com/RedMentos/Aii/pull/2581) remains DRAFT, head `7afa22f0ff21441f863f9967de930ace37a51fba`, code/test SHA `1e56ece03daf573bebb8160eec9e827182f0bf97`, based on Core PR [#2576](https://github.com/RedMentos/Aii/pull/2576) head `18e1c20d309b633f3a0e3a637000456480844130`.
+- Exact QA docs-head [7afa22f](https://github.com/RedMentos/Aii/commit/7afa22f0ff21441f863f9967de930ace37a51fba) has 10/10 associated workflows SUCCESS: [46611761219](https://github.com/RedMentos/Aii/actions/runs/46611761219), [46611761193](https://github.com/RedMentos/Aii/actions/runs/46611761193), [46611761150](https://github.com/RedMentos/Aii/actions/runs/46611761150), [46611761066](https://github.com/RedMentos/Aii/actions/runs/46611761066), [46611761063](https://github.com/RedMentos/Aii/actions/runs/46611761063), [46611761187](https://github.com/RedMentos/Aii/actions/runs/46611761187), [46611761144](https://github.com/RedMentos/Aii/actions/runs/46611761144), [46611761158](https://github.com/RedMentos/Aii/actions/runs/46611761158), [46611761250](https://github.com/RedMentos/Aii/actions/runs/46611761250), [46611761174](https://github.com/RedMentos/Aii/actions/runs/46611761174).
+- Exact staged Runtime: **268 passed / 10 skipped / 48 subtests**. Integrated regression: **424 passed / 3 skipped / 58 subtests**. Android companion outcome: **154 passed on each of Python 3.13 and 3.14**. MediaProjection normal Runtime/C3 consumer: **154 passed on each of Python 3.13 and 3.14**. Android Gradle assemble/unit tests, RuntimeDeploy, prompt binding, audio/observer composition, RECORD_ONLY guard, Lab Age, private owner-read/Python 3.14 startup and two-checkout migration all pass.
+- This is hosted CI and staged/synthetic integration evidence. Full local Aii checkout/pytest is **NOT_RUN** because no repository checkout is mounted in this execution environment. No physical Redmi, APK install, normal-chat correctness, phone TTFT/PSS, microphone capture or real Android UI action is proven.
+
+## Cross-branch Android frame-ingress gate
+
+- Core #2576 exact head `18e1c20d309b633f3a0e3a637000456480844130`, workflow [46097874007](https://github.com/RedMentos/Aii/actions/runs/46097874007): Python 3.13 and 3.14 each **28 passed / 2 failed**. The malformed NPY header cases W=(38,256) and W=(38,100000000) return `PROJECTOR_LOAD_FAILED` instead of `PROJECTOR_TENSOR_HEADER_INVALID`. The tests replace `np.load` with a forbidden-call sentinel; keep the fail-before-allocation check.
+- Alternative Core #2570 exact head `499fb2e1b69866056b55b1216dda01dc7dbbbd52`: dedicated RAW-EYE frame ingress [46070819161](https://github.com/RedMentos/Aii/actions/runs/46070819161) and A5 visual bridge [46070819175](https://github.com/RedMentos/Aii/actions/runs/46070819175) pass. Its normal Runtime/C3 consumer [46070819004](https://github.com/RedMentos/Aii/actions/runs/46070819004) fails collection because `admit_ui` is not exported by `v13.a5_ui_admission_bridge`; companion outcome [46070819145](https://github.com/RedMentos/Aii/actions/runs/46070819145) and staged/integrated [46070819138](https://github.com/RedMentos/Aii/actions/runs/46070819138) fail the stale source-lifecycle builder pin, with two-checkout migration still PARTIAL.
+- These are different incomplete ancestries, not independent green deliverables. Boss/Integrator must select one common Core ancestry, port the #2563/#2565 pre-allocation NPY validator and resolve lifecycle/admission imports/pins, then rerun staged, integrated, migration, MediaProjection, companion and Python 3.14 checks on that exact combined SHA. QA has not modified Perception-owned sources or weakened negative tests.
+
+## Private phone evidence
+
+- Fresh read-only requests [#1067 HEALTH](https://github.com/RedMentos/Aiiii/issues/1067), [#1068 PIPELINE_STATUS](https://github.com/RedMentos/Aiiii/issues/1068) and [#1069 DIAGNOSTICS](https://github.com/RedMentos/Aiiii/issues/1069) were created 2026-12-02 07:25:42Z, expired 07:27:29Z, and were polled after expiry. All remained without comments or authenticated `device_status`: **NO_LIVE_RECEIPT_AFTER_EXPIRY**. No LOG_PAGE was requested because current explicit log-sharing opt-in is unknown.
+- Latest authenticated evidence remains historical V13OBS #115 (2026-11-24): SHA `8d93236` installed and auto-update enabled at that snapshot, but AI STOPPED_BY_USER, autostart false, model process STOPPED, zero managed native processes, B1/B2 zero valid offers and last C3 correctness NOT_SCORED. Current installed SHA/runtime remain UNKNOWN. **REDMI_UNVERIFIED / NOT_RELEASED.**
+- The interactive TTY gate still is not local-origin attestation: SSH with an allocated PTY can pass. Visible companion per-action approval and Android OS permissions remain mandatory. Strict local-origin proof would require a separate authenticated companion/UI-origin challenge; none is claimed here.
+
+## Architecture and M1 boundary
+
+- The 23–28 November correction remains binding: one integrated knowledge system; Human/World are not separate knowledge domains; distributed recurrent state-dependent processing with no fixed architecture-level loop cap; instrument trajectories before early-halting/efficiency optimisation; context/world knowledge affects internal processing; pursue real plasticity/growth and attributable learning from retrieval errors, forgetting, contradictions and user corrections; no biological survival/self-preservation drives. Master rewrite remains Boss-owned and requires an immutable backup.
+- Clean-room M1 [issue #2586](https://github.com/RedMentos/Aii/issues/2586) / [PR #2589](https://github.com/RedMentos/Aii/pull/2589) is separate from V13/V14 and from historical `v14/m1` UCI forecasting. Its 4/4 scratch probe is synthetic only; no Android target or integrated M1 architecture is selected.
+
+## Next internal action
+
+Boss/Integrator chooses one convergence ancestry. Core/Perception integrate the NPY preflight and resolve lifecycle/admission API pins. QA reruns the full exact-SHA staged/integrated/migration/MediaProjection/companion/RuntimeDeploy gates. No device update, restart, chat, model or permission action until a fresh authenticated receipt and separate bounded device-test authorization.
+
+---
+
 # CURRENT NEXT ACTION — QA & Android Run 6 (2026-12-01T08:34:40Z)
 
 **User action: none.** No Termux command, UPDATE_REQUEST, CHAT_SEND, LOG_PAGE, shell, restart, model/weight/permission change or device mutation was performed.
