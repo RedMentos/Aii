@@ -84,6 +84,17 @@ A further probe was added after the first checkpoint, following R-006's distinct
 - **Initial-only context:** state-transplant continuation exact on the source future **100%**; target-state continuation exact **100%**; wrong-start state control **0%**; transplant redirects away from the target context's expected future **100%**.
 - **Per-step context:** without re-injection, state-transplant and target-state continuation exact are both **2.78%**; wrong-start control **0%**. Re-injecting the source context at every continuation step restores **100%** exact source continuation.
 - Interpretation: in this toy, initial-state conditioning leaves a reusable context-bearing recurrent state; per-step conditioning gives better ordinary extrapolation while the cue is present, but the prefix state alone is not sufficient to continue the source trajectory after the cue is removed. This is a mechanistic trade-off, not a general cognitive result or an M1 design decision.
-- Local scratch regression after adding this test: compile PASS; pytest **6/6 PASS**. The updated exact repository source is expected to rerun in hosted CI.
+- Local scratch regression after adding this test: compile PASS; pytest **6/6 PASS**. The updated exact repository source passed hosted CI run 46812722415: compile PASS; pytest **6/6 PASS in 8.58 s** on Python 3.13.18 / PyTorch 2.10.0+cpu. One non-fatal warning notes NumPy is not installed in that workflow environment.
 
 The next experiment is now sequential second-task learning/retention, not another context-delivery variant.
+
+
+## Final checkpoint after state-swap follow-up
+
+- **PR:** [#2590](https://github.com/RedMentos/Aii/pull/2590), OPEN / DRAFT, mergeable, stacked on parent [#2589](https://github.com/RedMentos/Aii/pull/2589). No merge or deployment.
+- **Final branch HEAD at this checkpoint:** `0c5e9cd84bb4c0bc82109814b8e26a051e7d4082`. Code update: `69544964720313b46fce31fc7591f4a7daac1b57`; test update: `73ad301533fc4b59303e896d0e2541055a5b700a`.
+- **Exact-repository CI:** run `46812722415` SUCCESS; compile PASS; pytest **6/6 PASS in 8.58 s**. Hosted Linux, Python 3.13.18, CPU PyTorch 2.10.0+cpu.
+- **Local scratch:** CPython 3.13.5 / PyTorch 2.10.0+cpu; compile PASS; pytest **6/6 PASS**; four-arm experiment and 216 state-transplant comparisons completed. This remains LOCAL_LINUX synthetic evidence.
+- **Related existing branch:** `research-perception/m1-context-switch-recurrence-20261201` is also unmerged and contains an event-token vs direct-context recurrent experiment (three event-mode seeds, dense supervision, length-128 tests). It is a related but different dynamic-context task. Do not create another isolated context-delivery PR; consolidate the state-swap/reuse method with that event-driven line after review.
+- **Device / product:** REDMI_UNVERIFIED; M1 still has no accepted runtime, updater or deployment path. No product model, installed weights, permissions or user data were changed.
+- **Next action:** sequential second-task learning/retention with source-bound delayed signals, no-update and shuffled/wrong-source controls, previous-task utility, exact checkpoint reload and rollback. Reuse the existing event-driven context-switch branch as the task sequence base rather than starting another context toy.
