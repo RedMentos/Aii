@@ -1,0 +1,36 @@
+name: M1 context delivery probe
+
+on:
+  push:
+    branches:
+      - research-perception/m1-context-delivery-20261202
+  pull_request:
+    branches:
+      - research-perception/m1-recurrent-state-probe-20261201
+      - m1/clean-room-bootstrap-20261129
+    paths:
+      - "m1/research/**"
+      - ".github/workflows/m1-context-delivery-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned CPU test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check pytest==9.2.0
+          python -m pip install --disable-pip-version-check torch==2.10.0+cpu --index-url https://download.pytorch.org/whl/cpu
+      - name: Compile probe and tests
+        run: python -m py_compile m1/research/context_delivery_probe.py m1/research/test_context_delivery_probe.py
+      - name: Run context, trajectory, update and checkpoint tests
+        run: python -m pytest -q m1/research/test_context_delivery_probe.py
