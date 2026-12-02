@@ -32,5 +32,5 @@ jobs:
           python -m pip install --disable-pip-version-check torch==2.10.0+cpu --index-url https://download.pytorch.org/whl/cpu
       - name: Compile probe and tests
         run: python -m py_compile m1/research/context_delivery_probe.py m1/research/test_context_delivery_probe.py
-      - name: Run context, trajectory, update and checkpoint tests
+      - name: Run context, trajectory, state-swap, update and checkpoint tests
         run: python -m pytest -q m1/research/test_context_delivery_probe.py
