@@ -1,0 +1,9 @@
+{
+  "schema": "m1.event-state-transplant/1",
+  "evidence_level": "LOCAL_LINUX_SYNTHETIC_RESEARCH_PROBE",
+  "environment": {"python":"3.13.5","torch":"2.10.0+cpu","device":"CPU","threads_during_training":1},
+  "training": {"seed":23,"steps":500,"batch_size":128,"depth":16,"optimizer":"AdamW","learning_rate":0.003,"final_loss":0.016228483989834785,"parameter_delta_l2":28.30086156558585},
+  "state_transplant": {"seed":71,"prefix_steps":8,"suffix_steps":16,"source_a_continuation_accuracy":1.0,"source_b_continuation_accuracy":1.0,"reset_state_accuracy_on_a":0.05078125,"prefix_hidden_l2_gap":7.829452037811279,"suffix_context_events":0},
+  "interpretation": ["A trained hidden state carried the active direction and position through a 16-step suffix with no further context events in this toy.", "Resetting the state while keeping the suffix event stream unchanged collapsed accuracy to 5.08%.", "This supports a narrow state-carrying mechanism; it does not show naturalistic context memory, task transfer, continual learning or cognition."],
+  "limitations": ["synthetic 13-state ring","one seed for this follow-up","same task distribution in prefix and suffix","no source-disjoint task or delayed learning signal","not M1 production, Android or real-data evidence"]
+}
