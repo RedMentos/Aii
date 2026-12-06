@@ -61,11 +61,18 @@ with shared F_theta across iterations, per-step/per-token gate g_t, residual nor
 
 ## M1 experiment proposal
 
-### M1-A: recurrent state substrate (first implementation target)
+### M1-0: trajectory and state-stability substrate (first implementation target)
 
-- Use a synthetic but nontrivial partially observable sequence task plus one real sequential dataset.
-- Model: compact recurrent latent state with shared transition block; optional small pretrained Olmicro encoder as a separate baseline.
-- Objectives: predict future latent targets (JEPA-style), preserve task-relevant state, and avoid representational collapse.
+- Begin with controlled trajectories and state-transition fixtures before introducing a JEPA loss or online plasticity.
+- Model: compact recurrent latent state with a shared transition block; optional small pretrained Olmicro encoder only as a separate representation baseline.
+- First measure whether state trajectories remain stable, distinguish histories that should remain distinguishable, and preserve task-relevant information over increasing horizons.
+- Include both synthetic partially observable sequences and one real sequential dataset before drawing general conclusions.
+
+### M1-A: JEPA predictor (only after M1-0 is measured)
+
+- Add future-latent prediction with an online/context encoder and a target encoder (EMA or another explicitly justified target mechanism).
+- Track collapse, variance/effective rank, prediction error, linear-probe utility, and perturbation sensitivity.
+- Keep representation learning, recurrent state transition and predictor updates separately ablatable.
 - Controls: persistence, mean/seasonal mean, linear autoregression, GRU, raw-window MLP, frozen Olmicro features.
 - Ablations: T=1/2/4; gated vs ungated update; recurrent state size; frozen vs trainable encoder; SSD offload disabled vs cold-state persistence only.
 - Metrics: held-out prediction loss, linear-probe utility, variance/effective rank, state drift, retrieval precision/recall, memory bytes, flash I/O, p50/p95 latency, energy where measurable.
@@ -134,12 +141,13 @@ Implement storage tiers as a separate interface, not baked into the model:
 
 ## Updated priority order
 
-1. [BOOT] M1-A recurrent latent state + JEPA predictor with rigorous collapse, perturbation and persistence tests.
-2. [BOOT] Add JEPA-TTT-style persistent predictor updates and dense replay as the first real plasticity experiment.
-3. [BOOT] Use Olmicro 275M/450M checkpoints as controlled pretrained recurrent encoder baselines; don't make the language model the whole M1 system.
-4. [RESEARCH] Borrow GLM-style gated shared-weight loops as a recurrence ablation.
-5. [RESEARCH] Borrow MiniMax-style tiering/prefetch principles for cold state and replay I/O, not per-token active-weight swapping.
-6. [RESEARCH] Investigate local predictive-coding updates and hierarchical timescales only after the core measurements are valid.
+1. [BOOT] M1-0 trajectory/state stability and long-horizon retention before adding a JEPA objective.
+2. [BOOT] M1-A JEPA predictor with rigorous collapse, perturbation and persistence tests.
+3. [BOOT] Add JEPA-TTT-style persistent predictor updates and dense replay as the first real plasticity experiment.
+4. [BOOT] Use Olmicro 275M/450M checkpoints as controlled pretrained recurrent encoder baselines; don't make the language model the whole M1 system.
+5. [RESEARCH] Borrow GLM-style gated shared-weight loops as a recurrence ablation.
+6. [RESEARCH] Borrow MiniMax-style tiering/prefetch principles for cold state and replay I/O, not per-token active-weight swapping.
+7. [RESEARCH] Investigate local predictive-coding updates and hierarchical timescales only after the core measurements are valid.
 
 Additional sources:
 - JEPA-TTT: https://jepa-ttt.github.io/
