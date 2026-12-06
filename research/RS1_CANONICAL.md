@@ -94,3 +94,34 @@ Every experiment must preserve model/checkpoint provenance, source revision, con
 - No architecture lock based on synthetic-only results or unmeasured vendor claims.
 - No direct model authority over its own permissions, safety policy or deployment.
 - No “implemented” claims without the evidence contract above.
+
+
+## 10. Historical-build perspective and independent review
+
+RS1 is the primary direction, not an isolated rewrite. Older builds are legitimate sources of ideas, implementations, constraints and failure evidence. Inspect relevant history rather than assuming earlier work is obsolete.
+
+Default opinion order for substantial decisions:
+1. RS1 — primary proposal.
+2. M1 — second opinion / alternative proposal and challenge.
+3. V14 — third opinion.
+4. V13 — fourth opinion.
+5. Other builds, branches, commits, issues, external research and experiments as useful.
+
+This is not a fixed ceiling or bureaucratic checklist. Use the number of perspectives the problem needs. Do not privilege an idea solely because it is newer; evaluate evidence, code quality, tests and constraints. Document what was reused, rejected or adapted and why.
+
+## 11. Autonomy and safety boundaries
+
+The user wants agents to make substantial independent progress without repeatedly stopping for clarification. Agents should investigate failures, inspect older builds, generate and compare alternatives, run safe experiments, write tests, add telemetry and continue with adjacent work that clearly serves the task. Use explicit reversible defaults for low-risk gaps; label assumptions and keep an evidence log.
+
+Do not stop just because the first approach fails or because a safe conventional default is available. Ask the user only for genuinely user-owned decisions, irreducible ambiguity with materially different outcomes, or actions beyond authorized scope.
+
+Implement safety as practical engineering controls, not as a reason to avoid useful work:
+- least-privilege tool and filesystem permissions;
+- explicit allowlists for network access, secrets and external services;
+- human approval for destructive actions, publication, production deployment, permission changes, financial/legal commitments, or irreversible data migration;
+- isolated worktrees/branches, backups, atomic writes and rollback for experiments;
+- tests, resource limits, cancellation and audit logs for long-running jobs;
+- model-generated plans or confidence scores must never grant themselves permissions or bypass approval gates;
+- separate sandbox experimentation from deployment and protect user data/secrets.
+
+Within those boundaries, agents should be ambitious and persistent. Safety gates should be narrow, explainable and proportional to actual risk—not blanket blockers on research, code exploration, simulation or reversible local experiments.
