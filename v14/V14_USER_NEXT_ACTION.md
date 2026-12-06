@@ -1772,3 +1772,17 @@ Private owner-read request #443 has no authenticated reply. Installed SHA and up
 **Research intake:** R-081 (Prompt Compression in the Wild, arXiv:2604.02985) is ABSTRACT_VERIFIED only; its main V14 lesson is to measure compressor overhead separately from saved prefill and end-to-end quality. R-082 (TAKE, Findings EMNLP 2026, DOI 10.18653/2026.findings-emnlp.260) is ABSTRACT_VERIFIED only; its 128K-context result is not comparable to V13's 2K context, and code license/runtime compatibility remain unverified. Neither is adopted.
 
 **User action required: NONE.** Existing authenticated update request #737 is queued. No additional device action, manual command, model/weight swap or permission change is needed.
+
+
+---
+
+# Research/Perception M1 recurrence checkpoint — 2026-12-06
+
+- Added dependent research PR [#2592](https://github.com/RedMentos/Aii/pull/2592), stacked on event-state continuation PR #2591 (not a release PR).
+- New probe trains the shared event-driven GRUCell for 16 steps and evaluates 16/32/64/128/256/512-step trajectories across seeds 23, 37, 53. Exact source and result note are in #2592.
+- LOCAL_LINUX scratch: CPython 3.13.5 / PyTorch 2.10.0+cpu; py_compile PASS; targeted pytest 1/1 PASS (15.64s). At 512 steps accuracy was 1.0000 / 0.9789 / 1.0000. The 37 seed degrades slightly; do not hide it.
+- Evidence is a synthetic finite-state ring only. No source-disjoint transfer, production consumer, full checkout suite, Android/Termux, Redmi, deployment or weight update in the product.
+- #2591 itself is still a draft parent; its report claims exact local test 3/3 PASS, but hosted CI was absent at its last recorded head. #2592 hosted CI has not yet run.
+- The 23-November V14 Gesamtkonzept PDF/chat is not available in this checked branch; its missing decisions were not reconstructed. V14 master/ledger/coverage were not changed by this research PR.
+- Next: review the combined #2590→#2591→#2592 chain for independent task transfer and state-reuse controls; do not choose a fixed loop cap or halting penalty from these toy results. Recheck the newest release/branch and run exact-head CI before integration.
+- No user action is required.
