@@ -156,3 +156,89 @@ Additional sources:
 - LRC-JEPA: https://arxiv.org/abs/2609.34375
 - H-JEPA: https://www.alphaxiv.org/sr/abs/2610.06805
 - ReLAP: https://borowiecki.dev/pdf/2611.22077
+
+# Follow-up: model capacity, CPU/SSD execution and routing — 2026-12-06
+
+## Revised user objective
+
+The primary objective is not "make the smallest model that fits a phone". It is: preserve as much total model capability/capacity as possible while minimizing active compute, RAM residency, data movement and switching overhead on a low-memory ARM64 phone. The intended end state is one model with internally differentiated pathways and a runtime/harness that may later be partially internalized. A small auxiliary judge/critic may be used during early development and should be removable if the primary model learns reliable self-monitoring.
+
+## Important Qwen size correction
+
+Qwen4-35B-A3B is not a ~20 GB Q4 model. The GGUF Q4_K_M artifact is listed at 36.0 GB, with a reported resident footprint of 21.9 GB under its tested lazy-loading configuration. It contains ~35B main parameters, ~3.8B active per token, plus a very large ~20.5B per-layer n-gram embedding table. Only 16 PLE rows are looked up per token, which is why SSD-resident lazy lookup is plausible on large-memory hosts. This is not evidence it will run responsively on a Redmi with ~2 GB available RAM.
+
+Qwen3.5-4B is a materially different candidate: a dense 4B model with hybrid Gated DeltaNet/attention, Apache-2.0 licensing, and a much smaller theoretical Q4 weight footprint (roughly 2–3 GB before runtime/KV/allocator overhead). It is more plausible as a phone baseline than Qwen4-35B-A3B, but still not guaranteed to fit alongside Android and the M1 runtime. Quantized GGUF availability, actual ARM kernels, RSS/PSS, thermal throttling and token latency must be measured.
+
+## Offloading and routing research
+
+### llama.cpp CPU MoE placement
+
+llama.cpp exposes --cpu-moe, --n-cpu-moe, tensor overrides and an optional MoE expert cache. The important property is that CPU-resident experts can be computed on the CPU, so the system does not necessarily copy their entire weights across an accelerator interconnect each token. On a phone with no discrete GPU, CPU placement is a natural default for many tensors; however, CPU arithmetic is not free, and if expert pages are not resident in RAM, memory-mapped access can cause repeated page faults and SSD reads.
+
+### PowerInfer / PowerInfer-2
+
+PowerInfer exploits activation locality: frequently activated ("hot") neurons are preloaded in fast memory and less frequently activated ("cold") neurons are computed on CPU. It uses activation predictors and sparse operators to reduce unnecessary work and data movement. PowerInfer-2 specifically targets smartphone inference. This is a close conceptual match for learned hot/cold pathways, but published speed claims depend on particular hardware, models and kernels; they must not be transferred to the Redmi without benchmarking.
+
+### FlexGen
+
+FlexGen combines GPU, CPU and disk storage with a scheduling policy optimized for throughput-oriented workloads and large batches. Its own paper explicitly notes the latency tradeoff. A single interactive user generating one token at a time is a much harder workload than large-batch document processing. Treat FlexGen as a reference for placement/scheduling mathematics, not a phone runtime to transplant directly.
+
+### SSD expert streaming caution
+
+A recent analysis of SSD-offloaded MoE weights finds potentially severe energy costs during token-by-token decode; hiding latency with prefetch does not remove flash energy. For our device, SSD should primarily hold cold checkpoints, inactive expert shards, replay and long-term memory. Active weights should be kept in RAM where possible. SSD-to-RAM promotion should be persistent and reuse-aware, not per-token random swapping.
+
+## Proposed architecture: one model, internal pathways, external runtime
+
+1. **Primary model:** one open-weight backbone, initially benchmarked as a whole-model baseline. Candidate set: Qwen3.5-4B, Olmicro 2.7B, and smaller Olmicro sizes. Do not prematurely lock in Qwen4-35B-A3B.
+2. **Internal sparse/recurrent pathways:** the primary model learns or uses sparse activation, recurrent state and selective retrieval. Routing should be stable over a short temporal window when the task remains in the same regime, with explicit hysteresis and a bounded switch budget. Do not force a fixed expert count if evidence supports adaptive sparsity.
+3. **CPU-first execution:** keep active model tensors in memory-mapped files backed by the OS page cache; compute on CPU. If GPU/NPU acceleration is available, offload only measured hot/dense operators. CPU and SSD are not interchangeable: CPU is a compute location, SSD is capacity.
+4. **Hot/cold cache:** retain hot experts/blocks in RAM; warm blocks in reclaimable page cache or explicit bounded cache; cold shards on SSD. Promotion based on predicted reuse and measured page-fault cost.
+5. **Auxiliary judge (temporary):** an Olmicro 275M/450M model may initially score routing confidence, detect obviously misoriented state, or produce a shadow evaluation. It must not become a permanent second conversational brain by default. It should be removed when the primary model's own uncertainty and consistency checks meet predeclared thresholds.
+6. **Latent pathways:** keep JEPA/state-prediction experiments distinct from language-model routing. The primary model's hidden states may feed a small predictor/latent transition module, but do not treat a language-model router as proof of learned world-model state.
+7. **Harness:** initially external and explicit: scheduler, resource monitor, checkpoint manager, safety gates, tool adapters, telemetry. Later investigate which functions can be represented and learned inside the model. Do not grant model-generated outputs direct authority over its own runtime, permissions or update deployment.
+
+## Routing stability proposal
+
+Use a two-timescale policy:
+- Fast path: within a turn or short task segment, keep the current route/cache assignment unless confidence falls below a threshold or a high-value alternative is predicted.
+- Slow path: periodically re-estimate hotness and update expert/cache placement at safe boundaries.
+- Use hysteresis: switching requires the predicted benefit to exceed transfer, warm-up, cache-eviction and state-migration costs.
+- Maintain a per-turn switch budget and minimum residency interval.
+- Add fallback to a smaller active subset or a cheaper model only when latency/resource thresholds are exceeded.
+
+Measure route entropy, switch count per token/window, expert reuse distance, cache hit rate, page faults, bytes read from flash, CPU cycles, p50/p95 token latency, throughput, battery drain and thermal throttling. Compare unconstrained top-k routing with sticky/hysteretic routing. Do not assume less switching always improves quality; measure quality/latency Pareto fronts.
+
+## Existing Aii code audit — relevant reusable foundations
+
+Read-only inspection of the current main branch found:
+- v13/code/v13/models.py: model catalog/install/import, model revision tracking and a ModelManager.router hook that can override model paths. This is a useful insertion point for a tensor/shard placement manifest, but current routing is model-file/role routing, not token-level expert routing.
+- v13/code/v13/bodies.py: BodyFabric, ExpertResidency, model slots, RAM-budget admission and eviction. This is a useful residency-management prototype, but its "experts" are whole model bodies, not sparse FFN experts inside one model.
+- v13/code/v13/resources.py: Android/Linux resource snapshots, available RAM/free disk, process RSS/PSS, mapped file bytes and page-fault telemetry. Reuse this instrumentation and extend it with per-model I/O and latency metrics.
+- v13/code/v13/runtime.py: durable single-process coordinator, typed work queue, cancellation and resource guard. This is a useful harness/scheduler foundation.
+- v13/code/v13/sparse_memory.py and docs/SPARSE_MEMORY.md: top-k/keyed memory slots and selective updates. The documented experiment has a useful low-parameter memory idea but explicitly records its Torch-only limitation and weak near-miss behavior. Treat it as an experimental memory adapter, not as proven general sparse routing.
+- v13/code/v13/cognition.py: scaffold routes simple/detail/gist/both and read-only observations. This is currently explicit role routing between bodies; it is not the intended final single-model internal pathway.
+
+No runtime code was changed in this follow-up. The above is a source audit and architecture proposal, not evidence that token-level sparse routing or SSD expert caching already exists in Aii.
+
+## Immediate benchmark matrix
+
+On the actual Redmi, test in this order:
+1. Olmicro 810M Q4 CPU baseline.
+2. Olmicro 2.7B Q4 CPU baseline if storage and memory headroom permit.
+3. Qwen3.5-4B Q4 CPU baseline if a compatible quantized artifact/kernel exists.
+4. Qwen4-35B-A3B only as an offline storage/I/O experiment, not a presumed interactive candidate.
+
+For each: cold start vs warm start; 256/512/1024 context; 1-thread vs 2/4/6/8 threads; mmap on/off where supported; low/high CPU governor if safely controllable; measure peak RSS/PSS, page faults, major faults, flash bytes, prefill tokens/s, decode tokens/s, first-token latency, thermal/battery change, and quality on the same probe set.
+
+The key comparison is not simply "largest model that loads". It is capability per joule and capability per second under a strict memory ceiling.
+
+## Additional sources
+
+- Qwen4-35B-A3B GGUF sizes and resident memory: https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF
+- Qwen4 architecture and license: https://huggingface.co/blog/qwen4
+- Qwen3.5-4B model card: https://huggingface.co/Qwen/Qwen3.5-4B
+- llama.cpp CPU-MoE options: https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
+- PowerInfer / smartphone inference: https://github.com/seanslab-org/PowerInfer
+- FlexGen paper and code: https://proceedings.mlr.press/v202/sheng23a.html and https://github.com/FMInference/FlexGen
+- MoE expert streaming: https://huggingface.co/blog/moe-expert-streaming
+- SSD expert offload energy analysis: https://arxiv.org/abs/2508.06978
