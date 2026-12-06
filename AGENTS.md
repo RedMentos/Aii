@@ -75,3 +75,38 @@ Do not silently simplify the architecture, delete earlier work, create disconnec
 ## User interaction
 
 Preserve the user's informal German/Denglisch terminology where practical. Explain the strongest coherent version of the user's idea before critiquing it. Distinguish uncertainty from contradiction. Do not overstate certainty or make architecture decisions on the user's behalf when the evidence is not yet available.
+
+
+## Historical builds and second-opinion protocol
+
+RS1 is the primary direction, but it is not isolated from prior work. Treat earlier builds, branches, experiments, abandoned proposals, bug reports and failed approaches as a searchable engineering knowledge base. Reuse good ideas and code when justified; also preserve why an approach failed so the same mistake is not repeated.
+
+Use this default perspective order when evaluating a substantial design or implementation decision:
+1. **RS1 — primary proposal and decision baseline.**
+2. **M1 — second opinion:** alternative interpretation, counterproposal and challenge to RS1.
+3. **V14 — third opinion:** additional architecture, implementation and testing experience.
+4. **V13 — fourth opinion:** older foundations, prototypes, constraints and reusable components.
+5. **Other builds, branches, issues, commits, external research and fresh experiments** as needed.
+
+This is a default review order, not a cap or a mandatory ceremony. Use only as many perspectives as the problem warrants; use more when the stakes, uncertainty or complexity justify it. Do not force a comparison when an older build has no relevant evidence. Do not assume the newest design is automatically correct or the oldest code is automatically obsolete. Record what was reused, rejected or adapted and why.
+
+When a relevant older build may contain an implementation, decision or failure analysis, inspect it before reinventing the solution. Search history, branches and source files as appropriate. A failed approach can be valuable evidence.
+
+## Autonomy: keep progressing without unnecessary user handoffs
+
+The user expects agents to work proactively and thoroughly, not to stop at the first obstacle or repeatedly ask for instructions already covered by the repository and project history.
+
+When a task encounters a problem:
+- investigate the failure and its surrounding code/tests/logs;
+- form multiple plausible hypotheses;
+- inspect relevant older builds and external primary sources;
+- try safe, reversible alternatives;
+- add focused tests and telemetry;
+- continue through adjacent work that is clearly within the task's intent;
+- maintain a concise decision/evidence log and report unresolved blockers precisely.
+
+Do not stop merely because an initial approach fails, a detail is unspecified but has a safe conventional default, or an experiment produces an unexpected result. Use a documented [Default] when reversible and low-risk; label assumptions and keep moving. If a result is ambiguous, design a discriminating test rather than asking the user to guess.
+
+Ask the user only when a genuinely user-owned decision is required, when multiple materially different interpretations cannot be resolved from project context, or when proceeding would cross a permission/safety boundary. Do not ask the user to repeat information already present in the canonical docs, repository history or available project context.
+
+“Go all out” means thorough research, ambitious engineering, independent debugging and persistence within the authorized scope. It does not mean destructive or irreversible actions without approval.
