@@ -106,3 +106,45 @@ Implement storage tiers as a separate interface, not baked into the model:
 - Qwen4 release/architecture: https://huggingface.co/blog/qwen4
 - Qwen4 GGUF size/resident memory: https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF-old
 
+
+
+## Additional directly aligned research: JEPA-TTT and local-learning directions
+
+### JEPA-TTT — persistent online learning of the predictor
+
+[Quelle] JEPA-TTT (Honda Research Institute USA + Johns Hopkins; NeurIPS 2026 World Models in Physical AI workshop) updates a pretrained action-conditioned JEPA latent dynamics predictor during deployment. It keeps the visual encoder and reward head frozen, accumulates self-supervised updates across episodes, and uses dense replay windows from observed transitions. In its evaluated dynamics-shift settings, persistent adaptation outperformed resetting adaptation at each episode.
+
+[Entscheidung] This is a close experimental analogue for M1's distinction between a stable representation and a plastic predictive/dynamics component. It suggests an explicit test:
+- frozen encoder + trainable predictor;
+- predictor and optimizer persist across episode boundaries;
+- replay contains all eligible temporal offsets, not just episode-final samples;
+- compare persistent updates against reset-per-episode and frozen controls;
+- measure both adaptation to the new regime and retention on the old regime.
+
+[OPEN] JEPA-TTT is action-conditioned robotics/world-model work, not a general language model or proof of unrestricted self-modification. Its evaluation scope is specific dynamics shifts. We should port the learning protocol as a hypothesis, not import its reward/planning stack.
+
+### Further research groups and papers worth tracking
+
+- [RESEARCH] **TU Wien — recurrent predictive coding / local learning rules.** The group explicitly studies iterative computation and learning from settled network states, including local weight updates. This is relevant to M1's later local-plasticity branch, but current results are preliminary and trail backpropagation on some tasks.
+- [RESEARCH] **Honda Research Institute USA + Johns Hopkins — JEPA-TTT.** Persistent test-time predictor adaptation and replay across episodes.
+- [RESEARCH] **Fraunhofer Heinrich-Hertz-Institut — uncertainty in JEPA vs recurrent state-space models.** Their comparison highlights that non-collapse alone is insufficient: a latent may remain variable yet lose small, rare, or causally important state changes. Add perturbation sensitivity and uncertainty calibration to M1's probes.
+- [RESEARCH] **USC — LRC-JEPA.** Separates compact predictive dynamics from persistent residual context. This is a useful conceptual analogue for retaining slower context without forcing every detail through the recurrent state.
+- [RESEARCH] **NYU / INRIA — H-JEPA.** Hierarchical JEPAs predict at different temporal scales. This is relevant only after a flat recurrent state baseline is stable; do not start M1 with a multi-level hierarchy.
+- [RESEARCH] **Bagel Labs — ReLAP.** Recurrent multi-step prediction in JEPA feature space, with temporal coherence of latent actions. Potentially relevant to later action-conditioned experiments.
+
+## Updated priority order
+
+1. [BOOT] M1-A recurrent latent state + JEPA predictor with rigorous collapse, perturbation and persistence tests.
+2. [BOOT] Add JEPA-TTT-style persistent predictor updates and dense replay as the first real plasticity experiment.
+3. [BOOT] Use Olmicro 275M/450M checkpoints as controlled pretrained recurrent encoder baselines; don't make the language model the whole M1 system.
+4. [RESEARCH] Borrow GLM-style gated shared-weight loops as a recurrence ablation.
+5. [RESEARCH] Borrow MiniMax-style tiering/prefetch principles for cold state and replay I/O, not per-token active-weight swapping.
+6. [RESEARCH] Investigate local predictive-coding updates and hierarchical timescales only after the core measurements are valid.
+
+Additional sources:
+- JEPA-TTT: https://jepa-ttt.github.io/
+- TU Wien recurrent predictive coding: https://www.tuwien.at/forschung/vienna-research-group-leader
+- Fraunhofer HHI uncertainty comparison: https://arxiv.org/abs/2611.34830
+- LRC-JEPA: https://arxiv.org/abs/2609.34375
+- H-JEPA: https://www.alphaxiv.org/sr/abs/2610.06805
+- ReLAP: https://borowiecki.dev/pdf/2611.22077
