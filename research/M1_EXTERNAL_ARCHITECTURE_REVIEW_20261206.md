@@ -1,3 +1,5 @@
+> **RS1 naming note (2026-12-06):** This document is retained under its original filename for provenance. Its research content is now part of the RS1 direction. New work should use RS1, not M1, as the project name. See [RS1_CANONICAL.md](RS1_CANONICAL.md) and the repository-wide [AGENTS.md](../AGENTS.md).
+
 # M1 External Architecture Review — 2026-12-06
 
 Status: [ENTWURF] research note; not an implementation claim.
