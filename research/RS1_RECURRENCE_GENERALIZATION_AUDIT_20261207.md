@@ -34,3 +34,37 @@ This combines the strongest signal from #2591/#2592 with failure modes highlight
 No model download or Android experiment is justified by these papers. They motivate a stronger small recurrent-state test, not a model swap. Current RAM, flash-I/O, energy and thermal measurements on the Redmi remain unavailable in this run. Keep hot active state resident; shared weights do not make long recurrence free.
 
 Evidence: ACL Findings 2026 and NeurIPS 2025 are peer-reviewed; the two arXiv sources are preprints and only their abstracts were inspected. No code/weights imported, no local experiment executed for this note, and no Android/Redmi evidence is claimed.
+
+
+## Full-text follow-up — 2026-12-08
+
+The arXiv HTML for Kohli et al., **Loop, Think, & Generalize** (v2, 2026-08-11) was inspected beyond the abstract. This is still a preprint (the authors' repository describes the work as COLM '26; do not silently relabel the arXiv version as a peer-reviewed archival paper). The linked implementation repository is Apache-2.0; no code, checkpoints, datasets or dependencies were imported.
+
+### Findings that change the experiment design
+
+- The paper separates *systematic composition* from *depth extrapolation*. Its knowledge-graph experiment holds out atomic facts from compositions; its multi-hop experiment instead evaluates longer chains. These are distinct OOD axes and should not be collapsed into a single “generalization” score.
+- In its multi-hop setup, dynamic recurrence samples a training iteration count (clipped Poisson, configured 2–8). The authors report better learnable depth than fixed iteration in their curriculum. In a matched-data comparison, dynamic training and fixed R=8 both reached 19-hop; the apparent larger gain in the curriculum comparison partly reflected different maximum training hop exposure. Therefore compare dynamic-vs-fixed at identical data exposure and identical maximum training recurrence.
+- More test-time iterations eventually hurt. The authors track correct-vs-best-competitor logit margin: it rises to a peak then falls. Their adaptive halting required BOTH low KL change between consecutive output distributions AND low entropy; KL-only stopping often halted prematurely. This is useful evidence for a future halting study, but not permission to introduce early exit into RS1-0 before trajectory quality is understood.
+- A subtle limitation: the dynamic recurrence used for training is bounded in the experiment. It is a sampling policy, not evidence for an architecture-level maximum loop count. Preserve the RS1 principle that execution depth remains open; report tested ranges, not hard-coded cognitive caps.
+- Their curriculum jointly retains all prior hop levels to mitigate forgetting. This makes retention part of the recurrence-generalization result, not an optional afterthought.
+
+### Updated discriminating RS1-0 experiment
+
+Keep the source-disjoint transition-rule test proposed above, but add a factorial split/report:
+
+1. **Rule OOD:** held-out transition tables/rule IDs; no rule table or deterministic source hash crosses splits.
+2. **Composition OOD:** known atomic transitions but held-out compositions/chains, mirroring the knowledge-graph distinction.
+3. **Depth OOD:** longer unrolls than training, with train/test rule exposure held fixed.
+4. **Regime OOD:** regular vs bursty events, long silent gaps, noisy/aliased observations and rare causal transitions.
+
+For recurrence training compare fixed-depth and sampled-depth schedules on the *same examples, same max training depth, optimizer steps and seeds*. Report the full per-seed depth curve and data-exposure manifest. Keep reset, last-observation and simple statistical baselines. Include the #2591 continuation-vs-reset control.
+
+Instrument at every recurrent step: task accuracy, correct-vs-best-competitor margin (where a categorical decoder exists), entropy, KL-to-previous, hidden norm, update displacement, hidden variance/effective rank and perturbation sensitivity. A small displacement with low effective rank is a collapse warning, not a stopping signal. Do not train a halting policy yet; first establish whether the learned trajectory is useful and stable. Only after that, test KL+entropy halting against fixed-depth and KL-only controls, with quality loss and compute savings reported separately.
+
+### Reuse and compatibility decision
+
+The OSU-NLP-Group implementation is Apache-2.0 at the inspected repository landing page. It is a full Transformers/PyTorch research project with graph datasets and training scripts; this establishes a permissive code license, not that its checkpoints or data have matching terms, nor that the stack is Android/Termux compatible. Reuse is a workstation-side reference only after pinning a commit and auditing dependencies, data and checkpoint terms. No external model or data download is warranted for the current RS1-0 experiment.
+
+### RS1 consequence
+
+[RESEARCH] This strengthens the case for source-disjoint rule and composition transfer before adding JEPA or online plasticity. It does NOT select a recurrent architecture, establish biological plausibility, prove real-world transfer, or validate any Redmi performance. The next implementation should be the minimal source-disjoint transition-system harness with deterministic manifests and a negative control that detects rule leakage; do not spend another cycle only adding more within-ring horizons.
