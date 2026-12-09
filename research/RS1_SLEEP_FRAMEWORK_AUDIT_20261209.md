@@ -4,7 +4,7 @@ Status: [RESEARCH] comparative mechanism review; no architecture lock, no code r
 
 ## Primary source and evidence class
 
-Ali Behrouz, Farnoosh Hashemi, Adel Javanmard, Vahab Mirrokni, *Language Models Need Sleep: Learning to Self-Modify and Consolidate Memories*, arXiv:2606.03979v2, submitted 2026-06-02, revised 2026-07-10. The arXiv record says a version was publicly available on OpenReview since September 2025. This is a preprint/research work; do not describe it as a peer-reviewed conference paper without a verified venue record. Full HTML sections 1–4 and appendices were inspected for this note.
+Ali Behrouz, Farnoosh Hashemi, Adel Javanmard, Vahab Mirrokni, *Language Models Need Sleep: Learning to Self-Modify and Consolidate Memories*, arXiv:2606.03979v2, submitted 2026-06-02, revised 2026-07-10. The arXiv record says a version was publicly available on OpenReview since September 2025. This is a preprint/research work; do not describe it as a peer-reviewed conference paper without a verified venue record. The full HTML main text (Sections 1–4) was inspected. Appendices were not exhaustively audited in this run.
 
 The paper proposes:
 - a continuum of parameter-update frequencies (CMS), rather than only a frozen pretrained MLP and transient context;
