@@ -1,10 +1,23 @@
 # Agent Instructions — RS1
 
+## Flow rules (read first; they override conflicting process instructions below)
+
+Proposed 2026-12-11 after reviewing the V14 history (`research/RS1_INSTRUCTION_REVIEW.md`); the owner may change them.
+
+1. **One integration slice, not one-agent-at-a-time.** `STATUS.md` names one active integration slice and its visible acceptance. Multiple agents may work in parallel on distinct, bounded sub-slices when each has a named file area, a concrete deliverable and no ownership collision. Work that is neither part of the active slice nor an explicitly registered parallel sub-slice goes to `BACKLOG.md`; backlog means deferred, not deleted.
+2. **Visible or it did not happen.** Every PR and report starts with what the owner can now see or run, the exact command, and what is still a placeholder. Proof-only, CI-only or documentation-only work is allowed when it unblocks the active slice or a registered parallel sub-slice, and says so.
+3. **Placeholders** only when the slice cannot show output without them. They are small, marked `PLACEHOLDER:` in code and visibly in the UI, have a removal condition, and are never reported as done.
+4. **No collisions.** One agent per file area (listed in `STATUS.md`), one open PR per agent, no stacks deeper than one, rebase on the integration branch before opening. If someone else holds the area, comment on their PR instead of opening a parallel one. For duplicates the earlier PR wins.
+5. **No status sprawl.** `STATUS.md` is overwritten in place and stays under one screen. Do not create dated checkpoint, handoff or "supersedes" files for routine progress.
+6. **Infrastructure only as needed.** CI, pins, migration and release-tooling work is limited to what blocks the active slice or a registered parallel sub-slice. If the same infrastructure problem blocks you twice, report it and return to useful slice work.
+7. **Honesty stays.** The evidence rules below still apply. A working demo may be called `DEMO`, not `implemented`.
+
 ## Current project identity
 
 The current clean-rebuild research direction is **RS1**. Treat RS1 as the active working name; do not call this direction M1 in new work. RS1 is a new research/build line and does not replace, rewrite, or silently merge the historical V13 or V14 canon.
 
 Before doing work, read:
+0. `research/RS1_USER_INTENT.md` — the owner's own words; they outrank summaries. The project name and open owner decisions must not be silently settled.
 1. `research/RS1_CANONICAL.md`
 2. The linked detailed research review named there.
 3. Any relevant existing implementation files and tests before proposing or changing code.
