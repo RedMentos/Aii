@@ -9,10 +9,10 @@ Can a small shared-weight recurrent core retain a rule supplied in an episode's 
 ## Method
 
 - One 64-unit GRUCell reused for all support and query tokens; categorical readout over four states.
-- Each episode samples a fresh random permutation transition rule and presents all four source→destination pairs in a randomized support order.
+- Each episode samples a random permutation transition rule and presents all four source→destination pairs in a randomized support order. With four states there are only 24 possible rules, so train/evaluation are **not rule-source-disjoint**; this probe tests support-conditioned execution and trajectory retention, not rule-OOD generalization.
 - Query tokens encode current state plus an event/no-op bit. The target is the exact post-event state at every step.
 - Training: 1,800 AdamW updates, batch 64, unroll 8, learning rate 0.002; seeds 11, 23, 37.
-- Evaluation: 256 fresh episodes per horizon (1, 4, 8, 16, 32, 64). The random rules are generated from separate deterministic seed streams; no transition table is reused as a stored training example.
+- Evaluation: 256 fresh episodes per horizon (1, 4, 8, 16, 32, 64), generated from separate deterministic seed streams. Because the rule family has only 24 permutations, rule instances can recur across training and evaluation; only episode draws are fresh.
 - Negative control resets recurrent state before every query token, removing the support-conditioned state.
 - Numeric parameter delta and a serialized state-dict roundtrip are checked.
 
@@ -33,8 +33,8 @@ The test's aggregate assertions are recorded in code; per-seed values from the p
 
 ## Interpretation and limits
 
-This is evidence that a small recurrent network can learn to encode and retain an episode-specific transition rule in its hidden state, and that zeroing this state removes most of the measured utility. It is a narrow synthetic algorithmic task with only four states and complete support examples. It does not establish transfer to natural observations, large state spaces, open-world reasoning, JEPA, continual weight updates between episodes, retention across process restarts in a runtime, adaptive halting, multimodal perception or mobile efficiency.
+This is evidence that a small recurrent network can learn to encode and retain a support-specified transition rule in its hidden state, and that zeroing this state removes most of the measured utility. It is not evidence of source-disjoint rule generalization: the four-state rule family contains only 24 permutations and can be seen repeatedly during training. It is a narrow synthetic algorithmic task with only four states and complete support examples. It does not establish transfer to natural observations, large state spaces, open-world reasoning, JEPA, continual weight updates between episodes, retention across process restarts in a runtime, adaptive halting, multimodal perception or mobile efficiency.
 
-The random-permutation family is deliberately simple; exact support is complete. Next discriminating tests should increase state cardinality, add partial/aliased support, hold out event regimes, compare shuffled/wrong support, and test delayed outcome attribution before adding JEPA or online plasticity. The experiment is not a production runtime consumer and must not be counted as a complete RS1-0 substrate.
+The random-permutation family is deliberately simple; exact support is complete and the small rule family is reused. Next discriminating tests should increase state cardinality, add partial/aliased support, hold out event regimes, compare shuffled/wrong support, and test delayed outcome attribution before adding JEPA or online plasticity. The experiment is not a production runtime consumer and must not be counted as a complete RS1-0 substrate.
 
 No model download, model swap, device permission, persistent user data, Android deployment or Redmi test occurred. REDMI_UNVERIFIED.
