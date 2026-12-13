@@ -28,7 +28,7 @@ class SupportConditionedGRU(nn.Module):
 
 
 def sample_batch(batch: int, states: int, horizon: int, seed: int):
-    """Generate fresh random permutation rules; whole rule instances never persist."""
+    """Generate fresh episodes; the finite four-state rule family may repeat across splits."""
     rng = np.random.default_rng(seed)
     width = 2 * states + 2
     support = np.zeros((batch, states, width), dtype=np.float32)
