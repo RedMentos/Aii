@@ -1520,3 +1520,18 @@ The release source has a plausible B1/B2 suppression path: default observer mode
 - Boss & Integration: keep #2258 unmerged until the Age-rights composition, exact CI and protected-file review are complete; continue whole-Canon dependency/consumer mapping.
 
 Private owner-read request #443 has no authenticated reply. Installed SHA and updater consent are UNKNOWN; REDMI_UNVERIFIED. No LOG_PAGE, UPDATE_REQUEST, remote shell, or device mutation was attempted.
+
+
+---
+
+# Research & Perception handoff — RS1 transition checkpoint (2026-12-13 04:21 UTC)
+
+The active clean research/build direction is RS1, not a new V14 implementation claim. V13/V14 remain historical sources; do not silently rewrite their canon.
+
+- Current research implementation PR: [#2603](https://github.com/RedMentos/Aii/pull/2603), stacked on #2598 → #2596. Branch `research-perception/rs1-source-disjoint-recurrent-learner-20261213`; current PR head at handoff time `102c35322b0f23a1fa1c176b3f08b772643c6010` (three-file implementation commit; this handoff append advances the branch).
+- New runnable mechanism: `research/rs1_recurrent_rule_learner.py`, shared 64-unit GRUCell with episode support-conditioned state and per-step query decoding. Test: `research/tests/test_rs1_recurrent_rule_learner.py`.
+- LOCAL_LINUX CPython 3.13.5 / PyTorch 2.10.0+cpu / NumPy / CPU / one Torch thread: py_compile PASS; targeted pytest 1/1 PASS (29.83 s). Three seeds passed the predeclared loss, parameter-delta and horizon gates; recurrent support state outperformed a reset-at-each-query negative control; state-dict roundtrip reproduced outputs exactly.
+- This is only a four-state, complete-support synthetic mechanism probe. Important limitation: its 24-rule permutation family is not source-disjoint across training/evaluation; the measured result is support-conditioned trajectory retention, not rule-OOD transfer. No production runtime consumer, JEPA, persistent between-episode learning, natural-world transfer, Android/Termux or Redmi evidence. REDMI_UNVERIFIED; NOT_RELEASED.
+- The initial 800-step version failed the one-step accuracy gate (seed 11 scored 0.734); increasing the fixed training budget to 1,800 updates passed all three seeds. Preserve this failed baseline as evidence; do not report only the final passing run.
+- Next: independently review the learner and its data-generation assumptions; add larger-cardinality and partial/aliased-support tests plus shuffled/wrong-support controls; then compare intermediate-target vs final-only supervision on matched seeds and compute. Do not add halting optimization before trajectory quality is understood.
+- No model download/swap, Android permission change, deployment, or device command was made. No user action is needed for this research-only PR.
