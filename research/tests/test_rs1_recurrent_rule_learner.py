@@ -5,7 +5,7 @@ import torch
 from rs1_recurrent_rule_learner import evaluate, sample_batch, train
 
 
-def test_source_disjoint_rule_induction_learns_and_retains_support_context():
+def test_support_conditioned_rule_induction_learns_and_retains_context():
     previous_threads = torch.get_num_threads()
     torch.set_num_threads(1)
     try:
