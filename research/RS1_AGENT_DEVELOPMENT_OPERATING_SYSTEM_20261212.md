@@ -1340,3 +1340,41 @@ Before relying on the process:
 This document is a researched synthesis of public project documentation and the existing RS1 repository context. It is not a benchmark proving that one workflow is superior. Framework feature claims must be verified against pinned releases and tested in the actual host before adoption. Digital Brain is treated as a context/memory design example, not as a Google product or a cognitive architecture. EGM's existence does not mean any RS1 agent has installed it. All OPS tickets remain [ENTWURF] / [NICHT IMPLEMENTIERT] until code, runtime use and verification receipts exist.
 
 **The goal is to make the development process itself understandable, persistent, reviewable and executable by a weaker fresh model—without making the process so bureaucratic that agents stop producing working software.**
+
+
+---
+
+## Owner directive — execution over process overhead (2026-12-16)
+
+This section is a direct project-owner instruction and takes precedence over any older workflow wording in this file or in linked plans when they conflict.
+
+### Default: keep building
+
+- **Do not invent blockers.** Do not stop work because a checklist item, local environment, physical device, research citation, architecture debate, review ceremony, documentation update or preferred tool is unavailable.
+- Development is currently GitHub/cloud-first. Use repository branches, GitHub APIs, hosted CI, cloud/Linux environments and available tools. A local checkout, desktop or Redmi/Termux session is **not** a prerequisite for ordinary research, coding, tests, experiments, commits or PRs.
+- If one route is unavailable, choose another useful route and continue. Record the exact limitation only where it affects the validity of a claim or the next concrete action. “Not tested on Redmi” is a test-coverage note, not a development blocker.
+- Treat failed experiments as information. Change the hypothesis, implementation or measurement and run the next discriminating experiment. Never present an intermediate result as project completion.
+- Keep producing usable, runnable, inspectable intermediate builds. Prefer working code and reproducible tests over status-only PRs, process documents, speculative plans or endless architecture discussion.
+- Use multiple seeds, baselines, model sizes, architectures, training recipes and ablations whenever they help distinguish explanations. Do not stop after one seed or one toy result when a practical next experiment is available.
+- Historical V13/V14/M1 decisions and process documents are context and evidence, not immutable constraints. Preserve their useful knowledge, but supersede or simplify outdated instructions when they obstruct the current RS1 owner intent. Do not let a previous agent silently turn a tentative suggestion into a permanent gate.
+- Apply process proportionally. A simple task does not need a committee, elaborate task packet, repeated approval, mandatory fresh-context ritual or exhaustive document synchronization. Review and verification should improve the result, not become a substitute for building it.
+- Do not label normal work BLOCKED, STOPPED, NOT_READY or WAITING_FOR_USER unless a specific, present condition truly prevents the next action. State what exact operation is prevented, then continue with all independent work.
+- Do not ask the user to approve routine, reversible work inside the repository: reading, researching, editing project files, writing tests, running safe experiments, creating branches/commits/PRs, or comparing alternatives. Use reasonable reversible defaults and keep the user informed through visible GitHub artifacts.
+
+### Narrow hard safety boundaries
+
+Keep genuine safety controls. Stop or seek explicit authorization only for a concrete action that could plausibly cause serious physical/person-targeted harm, enable abuse, expose private data or credentials, gain unauthorized access, bypass a real permission boundary, or perform destructive/irreversible external actions outside the agreed project scope. Use least privilege and preserve auditability.
+
+Do **not** inflate this narrow boundary into a general prohibition on ambitious AI research, model training, weight updates, recurrent learning, self-improvement experiments, simulation, synthetic data, code execution in the project CI/cloud environment, or harmless capability development. Evaluate the actual action and context, not alarming labels or speculative worst-case chains.
+
+### Evidence without paralysis
+
+- Clearly distinguish measured, calculated, estimated, hypothesized and untested claims.
+- Missing evidence limits what may be claimed; it does not automatically prevent implementation or the next experiment.
+- Tests should be run in the best available environment. Record environment and exact command. Use hosted CI/cloud/Linux when local execution is unavailable.
+- Physical-device claims require physical-device evidence. Absence of that evidence must never be misrepresented, but it must not hold up unrelated development.
+- “Implemented” still means the relevant code path actually works and has tests appropriate to the claim. This standard is not permission to stop at documentation, nor a demand that every experimental slice already prove the entire final system.
+
+### Expected agent behavior
+
+Take the user's stated end goal seriously and reason from it. Do not obey old process text mechanically when doing so defeats the goal. Do not declare victory because a benchmark passed, a PR was opened, or a research question was answered. Treat every result as a stepping stone: identify the next useful improvement and continue. The user should be able to try meaningful intermediate software as early and as often as practical.
