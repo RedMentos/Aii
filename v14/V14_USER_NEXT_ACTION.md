@@ -1535,3 +1535,25 @@ The active clean research/build direction is RS1, not a new V14 implementation c
 - The initial 800-step version failed the one-step accuracy gate (seed 11 scored 0.734); increasing the fixed training budget to 1,800 updates passed all three seeds. Preserve this failed baseline as evidence; do not report only the final passing run.
 - Next: independently review the learner and its data-generation assumptions; add larger-cardinality and partial/aliased-support tests plus shuffled/wrong-support controls; then compare intermediate-target vs final-only supervision on matched seeds and compute. Do not add halting optimization before trajectory quality is understood.
 - No model download/swap, Android permission change, deployment, or device command was made. No user action is needed for this research-only PR.
+
+
+# RS1 research/perception checkpoint — 2026-12-16
+
+This checkpoint is additive. Historical V13/V14 requirements and the full Canon remain preserved; RS1 is the active clean-rebuild research line and does not replace V13/V14.
+
+- Latest accessible shared work examined: PR #2604 head `d94ffbc5dd30184c320ccfd932c0dc288711fbbb`, stacked on #2603 head `f3d1f6fe37096e424e84c38a4b2d2b6b2208513c`. #2604 records a negative 8-state experiment and a blocked longer run; #2603 is a research-only support-conditioned GRU, not a runtime consumer.
+- New branch: `research-perception/rs1-state-cardinality-matrix-20261216`. Commits: code `6734561ad0d9eaaaa22aea60314cec16064a987e`; tests `21360966c921e7c94b300e82f2fd9dc40c0a5638`; research note `359b71d76cb98114164dd13507efa12e52bde09c`.
+- Added vectorized, deterministic matched diagnostic crossing rule cardinality (4/8 states) with query horizon (8/64). LOCAL_LINUX CPython 3.13.5 / PyTorch 2.10.0+cpu / CPU / one thread: 4-state loss 0.002518, ΔL2 53.3478, accuracy 1.0000 at horizon 8 and 0.9565 at 64; 8-state loss 0.855262, ΔL2 66.7615, accuracy 0.6865 at 8 and 0.5163 at 64. Training 12.50s / 15.52s. This separates task-cardinality difficulty from rollout horizon better than the earlier single 8-state comparison, but is still one-seed synthetic research, not a causal state-coverage proof.
+- Exact local verification: py_compile PASS; pytest 2/2 PASS (1.02s); full factorial command PASS. The code/tests were pushed, but remote readback and hosted CI still need verification. NOT_RELEASED; no product runtime consumer; REDMI_UNVERIFIED.
+- Research: Buitrago Ruiz & Gu, ICML 2025/PMLR 267, https://proceedings.mlr.press/v267/buitrago25a.html. The paper studies attainable recurrent-state distributions and interventions including state passing/TBTT/fitted noise in evaluated SSM/linear-attention LMs. Do not assume those findings transfer to this GRU rule-induction task.
+- Current product blocker remains the historic #1904 Redmi chat failure; no new device receipt was available in this run. Auto-update installation status is not re-verified here. No phone, weights, models, permissions or release were changed.
+- Next executable experiment: matched multi-seed baseline, then state-passing/TBTT versus zero-init, preserving reset-state negative control; report state-distribution diagnostics and exact seed/update budget. Parallel integration still needs a real runtime consumer; research probe is not product progress by itself.
+
+## V14 source availability note
+The old V14 files requested in the 2026-11-20 instructions were not all verifiable on the latest RS1 working branch in this run. The branch's root AGENTS.md now directs agents to research/RS1_CANONICAL.md and its detailed linked review. V14_USER_NEXT_ACTION.md remains present and is updated here; absence/unavailability of the old V14 master/workplan/board files must not be interpreted as their decisions being erased. Restore/read the exact 2026-11-23 V14 concept source from its authoritative branch/chat before making any architecture rewrite.
+
+
+## Additional local diagnostic — 2026-12-16, same RS1 branch
+- Matched 1,200-step seed 11 repeat: 4-state loss 0.015919, ΔL2 51.4421, horizon-8/64 accuracy 1.0000/0.9782; 8-state loss 1.145598, ΔL2 56.0675, horizon-8/64 accuracy 0.5483/0.5741. LOCAL_LINUX CPU, CPython 3.13.5, PyTorch 2.10.0+cpu, one thread; 8.31s/10.23s.
+- A subsequent seed-23 run did not finish before the outer 60-second execution window and has no valid metrics. BLOCKED.
+- This second seed supports the cardinality-difficulty observation but remains exploratory; state-coverage causality and runtime integration remain open. Updated research note is in PR #2605.
