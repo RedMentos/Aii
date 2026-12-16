@@ -50,3 +50,15 @@ Paper status: peer-reviewed ICML 2025 proceedings. No code, weights, data or dep
 ## Next
 
 Implement a state-passing / truncated-query training ablation only after a matched multi-seed baseline is in place. Preserve the zero-initialized path as a control. Do not interpret this research probe as JEPA, continual between-episode weight learning, natural-world generalization, runtime integration, Android, or Redmi proof.
+
+
+## Additional seed check — 2026-12-16
+
+A shorter matched run was completed for seed 11 at 1,200 updates (same 128-unit model, batch 64, train horizon 8, evaluation horizons 8/64):
+
+| States | Final loss | Parameter Δ L2 | Horizon 8 accuracy | Horizon 64 accuracy | Train seconds |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 0.015919 | 51.4421 | 1.0000 | 0.9782 | 8.31 |
+| 8 | 1.145598 | 56.0675 | 0.5483 | 0.5741 | 10.23 |
+
+This independently reproduces the cardinality gap at a second seed and lower matched update budget. A subsequent shell loop attempted seed 23 but the outer 60-second execution window ended before it returned metrics; seed 23 is BLOCKED, not a result. These two seed observations remain exploratory and do not establish statistical robustness.
