@@ -1551,3 +1551,9 @@ This checkpoint is additive. Historical V13/V14 requirements and the full Canon 
 
 ## V14 source availability note
 The old V14 files requested in the 2026-11-20 instructions were not all verifiable on the latest RS1 working branch in this run. The branch's root AGENTS.md now directs agents to research/RS1_CANONICAL.md and its detailed linked review. V14_USER_NEXT_ACTION.md remains present and is updated here; absence/unavailability of the old V14 master/workplan/board files must not be interpreted as their decisions being erased. Restore/read the exact 2026-11-23 V14 concept source from its authoritative branch/chat before making any architecture rewrite.
+
+
+## Additional local diagnostic — 2026-12-16, same RS1 branch
+- Matched 1,200-step seed 11 repeat: 4-state loss 0.015919, ΔL2 51.4421, horizon-8/64 accuracy 1.0000/0.9782; 8-state loss 1.145598, ΔL2 56.0675, horizon-8/64 accuracy 0.5483/0.5741. LOCAL_LINUX CPU, CPython 3.13.5, PyTorch 2.10.0+cpu, one thread; 8.31s/10.23s.
+- A subsequent seed-23 run did not finish before the outer 60-second execution window and has no valid metrics. BLOCKED.
+- This second seed supports the cardinality-difficulty observation but remains exploratory; state-coverage causality and runtime integration remain open. Updated research note is in PR #2605.
