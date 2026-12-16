@@ -7,7 +7,8 @@ The current clean-rebuild research direction is **RS1**. Treat RS1 as the active
 Before doing work, read:
 1. `research/RS1_CANONICAL.md`
 2. The linked detailed research review named there.
-3. `research/RS1_AGENT_DEVELOPMENT_OPERATING_SYSTEM_20261212.md` for the full agent workflow, context/memory architecture, task packets, review gates and execution protocol (mandatory for T2+ tasks; use proportionally for T0/T1).
+3. `research/RS1_INTEGRATED_COGNITIVE_ARCHITECTURE_20261212.md` for the intended internal structure, connections, state/learning/action flows and unresolved architecture decisions.
+4. `research/RS1_AGENT_DEVELOPMENT_OPERATING_SYSTEM_20261212.md` for the full agent workflow, context/memory architecture, task packets, review gates and execution protocol (mandatory for T2+ tasks; use proportionally for T0/T1).
 4. Any relevant existing implementation files and tests before proposing or changing code.
 
 If instructions conflict, preserve existing user decisions and safety constraints; document the conflict instead of silently choosing.

@@ -82,6 +82,7 @@ Every experiment must preserve model/checkpoint provenance, source revision, con
 ## 8. Repository map and agent handoff
 
 - Agent-wide instructions: [`AGENTS.md`](../AGENTS.md).
+- Integrated cognitive architecture and connection map: [`RS1_INTEGRATED_COGNITIVE_ARCHITECTURE_20261212.md`](RS1_INTEGRATED_COGNITIVE_ARCHITECTURE_20261212.md).
 - Detailed research review and cited model/runtime comparisons: [`M1_EXTERNAL_ARCHITECTURE_REVIEW_20261206.md`](M1_EXTERNAL_ARCHITECTURE_REVIEW_20261206.md). The filename is retained as historical provenance; its content is part of RS1 research, not a separate M1 project.
 - Existing V13/V14 implementation remains historical/reusable code. Inspect before reusing; do not silently rename or mutate its canon.
 - This file is the shared high-level RS1 direction. Update it when the user changes a foundational decision, and record the reason/date.
