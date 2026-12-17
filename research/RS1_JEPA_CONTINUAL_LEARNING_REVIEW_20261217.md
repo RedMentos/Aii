@@ -89,3 +89,12 @@ These are complementary research hypotheses, not a reason to replace RS1's integ
 ## Next concrete action
 
 Implement RS1-0b as a small, standalone PyTorch research module in the existing RS1 research lane, reusing the current deterministic transition sampler where appropriate. Add a persistent checkpoint/replay state object and tests for actual parameter updates, save/load equivalence, corrupted checkpoint rejection, reset-vs-persistent controls and cross-regime retention. Keep it explicitly research-only until it has a real consumer and an ablation. Do not import the robotics stack, its datasets or weights into RS1.
+
+
+## RS1-0b prototype checkpoint — 2026-12-17
+
+A first standalone prototype has now been added on this branch:
+- `research/rs1_persistent_predictor.py`: shared-weight GRU transition predictor; observed sequence batches update actual model weights with MSE gradients; bounded replay; checkpoint stores model, optimizer, replay and update count; writes through a same-directory temporary file followed by fsync and atomic replace; load uses `weights_only=True` and checks schema/config/replay shapes.
+- `research/test_rs1_persistent_predictor.py`: tests parameter changes, prediction/optimizer/replay round-trip, reset baseline, corrupt checkpoint rejection without live-model mutation, and replay capacity.
+
+This is a research substrate only: it has no JEPA encoder/EMA target, no production consumer, no real-world dataset, and no online runtime integration. The files were pushed and readback is recorded in PR #2606. **Tests are NOT RUN** because the execution environment cannot resolve github.com and no local checkout is available; do not treat the added test file as passing. CI was not triggered/verified in this run. The immediate next action is to execute the focused test file on a PyTorch-capable runner, repair any failures, then add a sequential multi-regime stream with held-out retention/forgetting controls before connecting this learner to any larger RS1 path.
