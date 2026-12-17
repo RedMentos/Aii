@@ -98,3 +98,15 @@ A first standalone prototype has now been added on this branch:
 - `research/test_rs1_persistent_predictor.py`: tests parameter changes, prediction/optimizer/replay round-trip, reset baseline, corrupt checkpoint rejection without live-model mutation, and replay capacity.
 
 This is a research substrate only: it has no JEPA encoder/EMA target, no production consumer, no real-world dataset, and no online runtime integration. The files were pushed and readback is recorded in PR #2606. **Tests are NOT RUN** because the execution environment cannot resolve github.com and no local checkout is available; do not treat the added test file as passing. CI was not triggered/verified in this run. The immediate next action is to execute the focused test file on a PyTorch-capable runner, repair any failures, then add a sequential multi-regime stream with held-out retention/forgetting controls before connecting this learner to any larger RS1 path.
+
+
+### Local focused execution follow-up — 2026-12-17
+
+A notebook-side LOCAL_LINUX harness using a direct line-equivalent copy of the committed learner logic ran under CPython 3.13.5 / PyTorch 2.10.0+cpu:
+- PASS: actual parameter update and finite loss;
+- PASS: checkpoint prediction, optimizer-state and replay round-trip;
+- PASS: reset baseline and bounded replay;
+- PASS: corrupt binary checkpoint rejected without live-model mutation;
+- PASS: after review found a transactional-load gap, restore was changed to stage model/optimizer candidates before swapping; malformed but deserializable replay is now rejected without changing live parameters (manual focused check PASS).
+
+Important distinction: the committed pytest module itself was **not** run, and the notebook used a direct copy of the source logic because no repository checkout could be created. This is useful local implementation evidence, but it is not an exact-file pytest run or CI result. The next runner should execute `python -m py_compile research/rs1_persistent_predictor.py research/test_rs1_persistent_predictor.py` and `pytest -q research/test_rs1_persistent_predictor.py` against the PR head.
