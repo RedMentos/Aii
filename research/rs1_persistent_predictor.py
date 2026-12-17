@@ -6,6 +6,7 @@ optimizer state, replay tensors and update count.
 """
 from __future__ import annotations
 
+import copy
 import os
 import tempfile
 from pathlib import Path
@@ -139,8 +140,6 @@ class PersistentTransitionLearner:
             raise ValueError("checkpoint replay capacity mismatch")
         if int(payload.get("replay_batch_size", 0)) != self.replay_batch_size:
             raise ValueError("checkpoint replay batch size mismatch")
-        self.model.load_state_dict(payload["model"], strict=True)
-        self.optimizer.load_state_dict(payload["optimizer"])
         replay = payload["replay"]
         if not isinstance(replay, list) or len(replay) > self.replay_capacity:
             raise ValueError("invalid replay state")
@@ -152,7 +151,17 @@ class PersistentTransitionLearner:
                 raise ValueError("invalid replay tensors")
             if x.ndim != 3 or y.ndim != 3 or x.shape[:2] != y.shape[:2]:
                 raise ValueError("invalid replay tensor shapes")
-        self.replay = [(x.cpu(), y.cpu()) for x, y in replay]
-        self.update_count = int(payload["update_count"])
-        if self.update_count < 0:
+        update_count = int(payload["update_count"])
+        if update_count < 0:
             raise ValueError("invalid update count")
+
+        # Stage all deserialization into detached candidates. A malformed
+        # optimizer/model payload must not partially mutate the live learner.
+        candidate_model = copy.deepcopy(self.model)
+        candidate_optimizer = torch.optim.AdamW(candidate_model.parameters())
+        candidate_model.load_state_dict(payload["model"], strict=True)
+        candidate_optimizer.load_state_dict(payload["optimizer"])
+        self.model = candidate_model
+        self.optimizer = candidate_optimizer
+        self.replay = [(x.cpu(), y.cpu()) for x, y in replay]
+        self.update_count = update_count
