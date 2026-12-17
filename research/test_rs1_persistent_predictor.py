@@ -76,3 +76,21 @@ def test_replay_capacity_is_bounded():
         x, y = make_data(seed)
         learner.observe(x, y)
     assert len(learner.replay) == learner.replay_capacity
+
+
+def test_semantically_invalid_checkpoint_does_not_mutate_live_model(tmp_path):
+    source = make_learner()
+    x, y = make_data()
+    source.observe(x, y)
+    path = tmp_path / "invalid.pt"
+    source.save(path)
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    payload["replay"] = [("not", "tensors")]
+    torch.save(payload, path)
+
+    target = make_learner(seed=31)
+    before = params(target)
+    with pytest.raises(ValueError, match="invalid replay"):
+        target.load(path)
+    assert target.update_count == 0
+    assert all(torch.equal(a, b) for a, b in zip(before, target.model.parameters()))
