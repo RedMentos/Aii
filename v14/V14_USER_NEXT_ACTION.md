@@ -1557,3 +1557,12 @@ The old V14 files requested in the 2026-11-20 instructions were not all verifiab
 - Matched 1,200-step seed 11 repeat: 4-state loss 0.015919, ΔL2 51.4421, horizon-8/64 accuracy 1.0000/0.9782; 8-state loss 1.145598, ΔL2 56.0675, horizon-8/64 accuracy 0.5483/0.5741. LOCAL_LINUX CPU, CPython 3.13.5, PyTorch 2.10.0+cpu, one thread; 8.31s/10.23s.
 - A subsequent seed-23 run did not finish before the outer 60-second execution window and has no valid metrics. BLOCKED.
 - This second seed supports the cardinality-difficulty observation but remains exploratory; state-coverage causality and runtime integration remain open. Updated research note is in PR #2605.
+
+
+## Research & Perception follow-up — 2026-12-18 (PR #2606)
+
+- Persistent transition learner remains [RESEARCH], not product integration. PR #2606 is open/Draft; branch `research-perception/rs1-jepa-persistent-adaptation-review-20261217`, code/prototype parent `194dc91f158dc2d63f6fb2593a3bd2f0e2c63ab5`; evidence follow-up commit `e0df9cce6a44a14be3c03f9d5272142e37ef47ba` (report blob read back as `563e40880c22813e8b419ffc30e30319efec6e52`).
+- LOCAL_LINUX source-equivalent reproduction (not an exact Git checkout): py_compile PASS; pytest PASS, 6 tests in 3.29s. See `research/RS1_PERSISTENT_PREDICTOR_LOCAL_REPRO_20261218.md`.
+- Three-seed synthetic A→B→A→B stream lowered held-out MSE for both simple regimes. No matched frozen/reset/no-replay controls; do not infer replay causality, robust retention, JEPA, or general learning.
+- CI NOT RUN; TERMUX/REDMI REDMI_UNVERIFIED; NOT_RELEASED. No updater request, model download/swap, weight deployment, permission change or device mutation.
+- Next: matched frozen, episode-reset, FIFO replay, balanced replay and no-replay controls on identical seeded streams; measure per-regime retention/forgetting, parameter/gradient deltas, replay/checkpoint bytes. Only then decide whether a persistent predictor adapter is useful for a real RS1 consumer.
