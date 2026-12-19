@@ -80,6 +80,10 @@ class PersistentTransitionLearner:
             raise ValueError("input and target batch/time dimensions must match")
         if inputs.shape[0] < 1 or inputs.shape[1] < 1:
             raise ValueError("empty batches and sequences are not supported")
+        if inputs.shape[-1] != self.model.cell.input_size:
+            raise ValueError("input feature dimension does not match model")
+        if targets.shape[-1] != self.model.readout.out_features:
+            raise ValueError("target feature dimension does not match model")
         if not torch.isfinite(inputs).all() or not torch.isfinite(targets).all():
             raise ValueError("non-finite training data rejected")
 
@@ -151,6 +155,14 @@ class PersistentTransitionLearner:
                 raise ValueError("invalid replay tensors")
             if x.ndim != 3 or y.ndim != 3 or x.shape[:2] != y.shape[:2]:
                 raise ValueError("invalid replay tensor shapes")
+            if x.shape[0] < 1 or x.shape[1] < 1:
+                raise ValueError("invalid empty replay tensor")
+            if x.shape[-1] != self.model.cell.input_size:
+                raise ValueError("invalid replay input feature dimension")
+            if y.shape[-1] != self.model.readout.out_features:
+                raise ValueError("invalid replay target feature dimension")
+            if not torch.isfinite(x).all() or not torch.isfinite(y).all():
+                raise ValueError("non-finite replay data rejected")
         update_count = int(payload["update_count"])
         if update_count < 0:
             raise ValueError("invalid update count")
