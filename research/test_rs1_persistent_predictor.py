@@ -94,3 +94,45 @@ def test_semantically_invalid_checkpoint_does_not_mutate_live_model(tmp_path):
         target.load(path)
     assert target.update_count == 0
     assert all(torch.equal(a, b) for a, b in zip(before, target.model.parameters()))
+
+
+def test_observe_rejects_feature_mismatch_before_replay_mutation():
+    learner = make_learner()
+    x, y = make_data()
+    with pytest.raises(ValueError, match="input feature"):
+        learner.observe(torch.randn(6, 5, 4), y)
+    with pytest.raises(ValueError, match="target feature"):
+        learner.observe(x, torch.randn(6, 5, 1))
+    assert learner.replay == []
+    assert learner.update_count == 0
+
+
+@pytest.mark.parametrize("kind", ["input_width", "target_width", "nan_input", "nan_target"])
+def test_load_rejects_invalid_replay_contract_transactionally(tmp_path, kind):
+    source = make_learner()
+    x, y = make_data()
+    source.observe(x, y)
+    path = tmp_path / "bad-replay.pt"
+    source.save(path)
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    bad_x, bad_y = payload["replay"][0]
+    if kind == "input_width":
+        bad_x = torch.randn(bad_x.shape[0], bad_x.shape[1], 4)
+    elif kind == "target_width":
+        bad_y = torch.randn(bad_y.shape[0], bad_y.shape[1], 1)
+    elif kind == "nan_input":
+        bad_x = bad_x.clone()
+        bad_x[0, 0, 0] = float("nan")
+    else:
+        bad_y = bad_y.clone()
+        bad_y[0, 0, 0] = float("inf")
+    payload["replay"] = [(bad_x, bad_y)]
+    torch.save(payload, path)
+
+    target = make_learner(seed=31)
+    before = params(target)
+    with pytest.raises(ValueError):
+        target.load(path)
+    assert target.update_count == 0
+    assert target.replay == []
+    assert all(torch.equal(a, b) for a, b in zip(before, target.model.parameters()))
